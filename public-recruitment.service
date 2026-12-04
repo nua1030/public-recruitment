@@ -1,0 +1,12 @@
+[Unit]
+Description=Public Recruitment Service (FastAPI)
+After=network.target
+
+[Service]
+User=hermes
+WorkingDirectory=/home/hermes/recruitment-service
+ExecStart=/home/hermes/.hermes/installs/019d0d114d22b7e6/environments/62b6b4d4ba1c4453ae05004d920d7f98/venv/bin/uvicorn app:app --host 127.0.0.1 --port 58765
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
