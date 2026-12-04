@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from typing import List, Optional
 from rule_engine import BonusRuleEngine
 
-app = FastAPI(title="공공기관 채용공고·가산점 서비스 (모하지 스타일)")
+app = FastAPI(title="대한민국 공공기관 채용정보 및 가산점 포털")
 
 DB_PATH = "recruitment.db"
 
@@ -98,7 +98,7 @@ def index():
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>공공기관 채용공고 · 가산점 및 정정공고 포털</title>
+    <title>대한민국 공공기관 채용정보 · 가산점 및 정정공고 포털</title>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -107,207 +107,261 @@ def index():
         body { font-family: 'Pretendard', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-full antialiased" x-data="portalApp()">
-    <!-- Top Government/Agency Header -->
-    <div class="bg-slate-900 text-slate-300 text-xs py-2 px-6">
-        <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <span>대한민국 공공기관 채용정보 및 맞춤 가산점 포털 (고용정보원 연합)</span>
-            <div class="flex gap-4">
-                <span>고객센터: 1588-0000</span>
-                <span>이용문의: support@nua.me.kr</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center space-x-4">
-                <div class="bg-red-600 text-white font-black text-xl px-3.5 py-2 rounded-lg shadow">
-                    모하지
+<body class="bg-slate-50 text-slate-900 h-full antialiased flex flex-col justify-between" x-data="portalApp()">
+    <div>
+        <!-- Top Institutional Bar -->
+        <div class="bg-[#0b1329] text-slate-300 text-xs py-2 px-6">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="bg-blue-600 text-white px-2 py-0.5 rounded font-bold text-[10px]">공식</span>
+                    <span>한국고용정보원 연합 공공기관 채용정보 포털시스템</span>
                 </div>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-900">공공기관 채용·가산점 통합 플랫폼</h1>
-                    <p class="text-xs text-slate-500">채용검색 · 가산점 계산기 · 정정공고 비교</p>
+                <div class="flex gap-4">
+                    <span>통합콜센터 1588-0000</span>
+                    <span>시스템 문의 support@nua.me.kr</span>
                 </div>
             </div>
-            <nav class="hidden md:flex space-x-1 font-semibold text-sm">
-                <button @click="currentTab = 'jobs'" :class="currentTab === 'jobs' ? 'bg-red-50 text-red-600 border-b-2 border-red-600' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-3 transition">채용공고 검색</button>
-                <button @click="currentTab = 'calculator'" :class="currentTab === 'calculator' ? 'bg-red-50 text-red-600 border-b-2 border-red-600' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-3 transition">가산점 계산기</button>
-                <button @click="currentTab = 'revisions'" :class="currentTab === 'revisions' ? 'bg-red-50 text-red-600 border-b-2 border-red-600' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-3 transition">정정공고 비교</button>
-            </nav>
         </div>
-    </header>
 
-    <!-- Main Body Container -->
-    <main class="max-w-7xl mx-auto px-6 py-8">
-        
-        <!-- Tab 1: Jobs Search -->
-        <div x-show="currentTab === 'jobs'" class="space-y-6">
-            <!-- Search Hero Box -->
-            <div class="bg-white border border-slate-200 rounded-xl p-8 shadow-sm">
-                <h2 class="text-xl font-bold text-slate-900 mb-2">공공기관 채용공고 통합조회</h2>
-                <p class="text-sm text-slate-600 mb-6">원하는 기관명, 직무, 키워드로 공고를 검색하고 마감일 및 정정 여부를 확인하세요.</p>
-                <div class="flex gap-3">
-                    <div class="relative flex-1">
+        <!-- Main Header -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-gradient-to-br from-blue-700 to-indigo-900 text-white font-extrabold text-lg px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-landmark text-blue-300"></i> 공공인재포털
+                    </div>
+                    <div>
+                        <h1 class="text-base font-bold text-slate-900">공공기관 채용정보 · 가산점 검증 플랫폼</h1>
+                        <p class="text-xs text-slate-500">Official Public Recruitment & Bonus Calculation Portal</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-2 font-semibold text-sm">
+                    <button @click="currentTab = 'jobs'" :class="currentTab === 'jobs' ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-3 transition rounded-t-lg">채용공고 검색</button>
+                    <button @click="currentTab = 'calculator'" :class="currentTab === 'calculator' ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-3 transition rounded-t-lg">가산점 계산기</button>
+                    <button @click="currentTab = 'revisions'" :class="currentTab === 'revisions' ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600' : 'text-slate-600 hover:text-slate-900'" class="px-4 py-3 transition rounded-t-lg">정정공고 비교</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Hero Cover Section with Geometric Vector Accents -->
+        <section class="relative bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E3A8A] text-white overflow-hidden py-16 px-6">
+            <!-- Geometric Background Decorative Shapes -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs font-semibold">
+                        <i class="fa-solid fa-shield-halved"></i> 신뢰할 수 있는 공공기관 채용 데이터 아카이브
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-black tracking-tight leading-tight">
+                        공고 검색부터 가산점 계산, <br>정정공고 추적까지 한 번에.
+                    </h2>
+                    <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl">
+                        중앙 및 지방공기업 채용 정보와 기관별 복잡한 가산점 규칙(상한선·중복 제외)을 정확한 규칙 엔진으로 시뮬레이션하고, 원문 변경 이력을 투명하게 비교하세요.
+                    </p>
+                </div>
+                <div class="lg:col-span-5">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                            <span class="text-xs font-bold text-blue-200">실시간 연동 현황</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                                <span class="block text-2xl font-extrabold text-white" x-text="jobs.length">0</span>
+                                <span class="text-xs text-slate-300">활성 공고 수</span>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                                <span class="block text-2xl font-extrabold text-amber-300">1건</span>
+                                <span class="text-xs text-slate-300">정정공고 추적</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Body Container -->
+        <main class="max-w-7xl mx-auto px-6 py-10">
+            
+            <!-- Tab 1: Jobs Search -->
+            <div x-show="currentTab === 'jobs'" class="space-y-6">
+                <!-- Search Box -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-filter text-blue-600"></i> 채용공고 조건 검색
+                        </h3>
+                        <span class="text-xs text-slate-500" x-text="'검색결과: ' + jobs.length + '건'"></span>
+                    </div>
+                    <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
                             <i class="fa-solid fa-search"></i>
                         </span>
-                        <input type="text" x-model="keyword" @input.debounce.300ms="fetchJobs" placeholder="검색어를 입력하세요 (예: 한국고용정보원, 한국전력기술)" 
-                            class="w-full bg-slate-50 border border-slate-300 rounded-lg pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white transition">
+                        <input type="text" x-model="keyword" @input.debounce.300ms="fetchJobs" placeholder="기관명 또는 공고 제목을 입력하세요 (예: 한국고용정보원, 한국전력기술)" 
+                            class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition">
                     </div>
                 </div>
-            </div>
 
-            <!-- Professional Public Portal Table -->
-            <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
-                    <span class="font-bold text-sm text-slate-800">채용공고 목록</span>
-                    <span class="text-xs text-slate-500 font-semibold" x-text="'총 ' + jobs.length + '건'"></span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100 text-xs font-bold text-slate-700 border-b border-slate-200">
-                                <th class="py-3.5 px-6">출처/기관</th>
-                                <th class="py-3.5 px-6">공고명</th>
-                                <th class="py-3.5 px-6">근무지역</th>
-                                <th class="py-3.5 px-6">접수마감일</th>
-                                <th class="py-3.5 px-6 text-center">원문링크</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-sm">
-                            <template x-for="job in jobs" :key="job.notice_id">
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="py-4 px-6 font-bold text-slate-700 flex items-center gap-2">
-                                        <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-xs border" x-text="job.institution"></span>
-                                    </td>
-                                    <td class="py-4 px-6 font-semibold text-slate-900">
-                                        <div class="flex items-center gap-2">
-                                            <span x-text="job.title"></span>
-                                            <span x-show="job.notice_id === 'JOB-003'" class="px-2 py-0.5 bg-red-100 text-red-700 font-bold rounded text-[11px]">정정</span>
-                                        </div>
-                                    </td>
-                                    <td class="py-4 px-6 text-slate-600 text-xs font-semibold" x-text="job.region"></td>
-                                    <td class="py-4 px-6 text-rose-600 font-bold text-xs" x-text="job.deadline"></td>
-                                    <td class="py-4 px-6 text-center">
-                                        <a :href="job.original_url" target="_blank" class="px-3 py-1.5 bg-slate-800 hover:bg-red-600 text-white rounded text-xs font-semibold transition shadow-sm">
-                                            공고문 <i class="fa-solid fa-external-link ml-1"></i>
-                                        </a>
-                                    </td>
+                <!-- Professional Table -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                        <span class="font-bold text-sm text-slate-800">공공기관 채용공고 목록</span>
+                        <span class="text-xs text-slate-500">출처 및 첨부파일 검증 완료</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/70 text-xs font-bold text-slate-600 border-b border-slate-200 uppercase tracking-wider">
+                                    <th class="py-4 px-6">기관명</th>
+                                    <th class="py-4 px-6">공고명 및 모집 분야</th>
+                                    <th class="py-4 px-6">근무지역</th>
+                                    <th class="py-4 px-6">접수마감일</th>
+                                    <th class="py-4 px-6 text-center">공고 원문</th>
                                 </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-sm font-medium">
+                                <template x-for="job in jobs" :key="job.notice_id">
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="py-4 px-6">
+                                            <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold border border-slate-200" x-text="job.institution"></span>
+                                        </td>
+                                        <td class="py-4 px-6 text-slate-900">
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-bold" x-text="job.title"></span>
+                                                <span x-show="job.notice_id === 'JOB-003'" class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded text-[10px] border border-amber-300">정정공고</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-6 text-slate-600 text-xs font-bold" x-text="job.region"></td>
+                                        <td class="py-4 px-6 text-rose-600 font-bold text-xs" x-text="job.deadline"></td>
+                                        <td class="py-4 px-6 text-center">
+                                            <a :href="job.original_url" target="_blank" class="px-3 py-1.5 bg-slate-900 hover:bg-blue-600 text-white rounded-lg text-xs font-bold transition shadow-sm">
+                                                원문보기 <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Tab 2: Calculator -->
-        <div x-show="currentTab === 'calculator'" class="space-y-6">
-            <div class="bg-white border border-slate-200 rounded-xl p-8 shadow-sm">
-                <h2 class="text-xl font-bold text-slate-900 mb-2">가산점 동적 계산기 (규칙 엔진 검증)</h2>
-                <p class="text-sm text-slate-600 mb-6">보유하신 자격증과 우대사항을 입력하면 기관별 규칙(최고 1개 적용, 상한 제한 등)에 맞춰 자동으로 계산됩니다.</p>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-2">적용 규칙 방식</label>
-                        <select x-model="calcType" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-red-600">
-                            <option value="MAX_CAP">최대 개수 상한 (예: 자격증 최대 2개)</option>
-                            <option value="HIGHEST">그룹 내 최고 1개만 적용</option>
-                            <option value="SUM">전체 합산</option>
-                        </select>
+            <!-- Tab 2: Calculator -->
+            <div x-show="currentTab === 'calculator'" class="space-y-6">
+                <div class="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm max-w-4xl mx-auto">
+                    <div class="border-b border-slate-200 pb-4 mb-6">
+                        <h3 class="text-xl font-bold text-slate-900">가산점 동적 계산기 (규칙 엔진 검증)</h3>
+                        <p class="text-sm text-slate-500 mt-1">기관별 상한선, 최고 1개 적용, 중복 제외 규칙을 적용하여 예상 점수를 정확히 계산합니다.</p>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-2">영역별 상한 점수</label>
-                        <input type="number" x-model.number="maxScore" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-red-600">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">가산점 적용 규칙 유형</label>
+                            <select x-model="calcType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-blue-600 font-semibold">
+                                <option value="MAX_CAP">최대 개수 상한 (예: 자격증 최대 2개)</option>
+                                <option value="HIGHEST">그룹 내 최고 1개만 적용</option>
+                                <option value="SUM">전체 합산</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2">영역별 상한 점수 (Max Score)</label>
+                            <input type="number" x-model.number="maxScore" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-blue-600 font-semibold">
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-6 mb-6">
+                        <h4 class="font-bold text-sm text-slate-800 mb-3">보유 자격 및 우대사항 입력</h4>
+                        <div class="flex gap-3 mb-4">
+                            <input type="text" x-model="newItemName" placeholder="항목명 (예: 정보처리기사)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium">
+                            <input type="number" x-model.number="newItemScore" placeholder="점수" class="w-32 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium">
+                            <button @click="addItem" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl text-sm font-bold transition shadow-md">추가</button>
+                        </div>
+
+                        <div class="space-y-2">
+                            <template x-for="(item, idx) in items" :key="idx">
+                                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl text-sm font-semibold">
+                                    <span class="text-slate-800" x-text="item.name + ' (' + item.score + '점)'"></span>
+                                    <button @click="removeItem(idx)" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <button @click="evaluate" class="w-full bg-slate-900 hover:bg-blue-600 text-white font-extrabold py-4 rounded-xl text-sm transition shadow-lg">
+                        가산점 규칙 검증 및 최종 점수 계산
+                    </button>
+
+                    <!-- Result Box -->
+                    <div class="mt-6 p-6 bg-slate-50 border border-slate-200 rounded-2xl space-y-4" x-show="result" x-transition>
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                            <span class="font-bold text-slate-700">예상 최종 가산점</span>
+                            <span class="text-2xl font-black text-blue-600" x-text="(result?.total_score || 0) + '점'"></span>
+                        </div>
+                        <div x-show="result?.applied?.length">
+                            <p class="text-xs font-bold text-emerald-700 mb-1"><i class="fa-solid fa-check mr-1"></i> 적용된 항목:</p>
+                            <ul class="list-disc pl-5 text-xs text-slate-700 space-y-1 font-semibold">
+                                <template x-for="item in result.applied">
+                                    <li x-text="item.name + ' (' + item.score + '점)'"></li>
+                                </template>
+                            </ul>
+                        </div>
+                        <div x-show="result?.excluded?.length">
+                            <p class="text-xs font-bold text-rose-700 mb-1"><i class="fa-solid fa-xmark mr-1"></i> 제외된 항목 (상한/중복 사유):</p>
+                            <ul class="list-disc pl-5 text-xs text-slate-500 space-y-1">
+                                <template x-for="item in result.excluded">
+                                    <li x-text="item.name + ' — ' + item.reason"></li>
+                                </template>
+                            </ul>
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="border-t border-slate-200 pt-6 mb-6">
-                    <h3 class="font-bold text-sm text-slate-800 mb-3">보유 자격 및 우대사항</h3>
-                    <div class="flex gap-3 mb-4">
-                        <input type="text" x-model="newItemName" placeholder="항목명 (예: 정보처리기사)" class="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm">
-                        <input type="number" x-model.number="newItemScore" placeholder="점수" class="w-32 bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm">
-                        <button @click="addItem" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition">항목 추가</button>
+            <!-- Tab 3: Revisions -->
+            <div x-show="currentTab === 'revisions'" class="space-y-6">
+                <div class="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm max-w-4xl mx-auto">
+                    <div class="border-b border-slate-200 pb-4 mb-6">
+                        <h3 class="text-xl font-bold text-slate-900">공고 정정 전후 비교</h3>
+                        <p class="text-sm text-slate-500 mt-1">시험과목 및 자격 요건 변경 이력을 원문과 대조하여 투명하게 제공합니다.</p>
                     </div>
 
-                    <div class="space-y-2">
-                        <template x-for="(item, idx) in items" :key="idx">
-                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-4 py-3 rounded-lg text-sm">
-                                <span class="font-semibold text-slate-800" x-text="item.name + ' (' + item.score + '점)'"></span>
-                                <button @click="removeItem(idx)" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                    <div class="space-y-6">
+                        <template x-for="rev in revisions" :key="rev.revision_id">
+                            <div class="border border-amber-200 bg-amber-50/50 rounded-2xl p-6 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 bg-amber-600 text-white rounded-lg text-xs font-bold" x-text="rev.institution"></span>
+                                    <span class="text-xs text-slate-500 font-semibold" x-text="'정정 공고일: ' + rev.revision_date"></span>
+                                </div>
+                                <h4 class="font-bold text-slate-900 text-base" x-text="rev.title"></h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-5 rounded-xl border border-amber-200/60 shadow-sm text-sm">
+                                    <div class="p-3 bg-rose-50/50 rounded-lg border border-rose-100">
+                                        <span class="text-xs font-bold text-rose-600 block mb-1">변경 전 (<span x-text="rev.target_field"></span>)</span>
+                                        <span class="text-rose-900 font-bold line-through text-base" x-text="rev.old_value"></span>
+                                    </div>
+                                    <div class="p-3 bg-emerald-50/50 rounded-lg border border-emerald-100">
+                                        <span class="text-xs font-bold text-emerald-600 block mb-1">변경 후 (<span x-text="rev.target_field"></span>)</span>
+                                        <span class="text-emerald-900 font-extrabold text-base" x-text="rev.new_value"></span>
+                                    </div>
+                                </div>
                             </div>
                         </template>
                     </div>
                 </div>
-
-                <button @click="evaluate" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-xl text-sm transition shadow-md shadow-red-600/20">
-                    가산점 계산 및 예외 규칙 검증 실행
-                </button>
-
-                <!-- Result Box -->
-                <div class="mt-6 p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-4" x-show="result" x-transition>
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                        <span class="font-bold text-slate-700">예상 최종 가산점 결과</span>
-                        <span class="text-xl font-black text-red-600" x-text="(result?.total_score || 0) + '점'"></span>
-                    </div>
-                    <div x-show="result?.applied?.length">
-                        <p class="text-xs font-bold text-emerald-700 mb-1">적용된 항목:</p>
-                        <ul class="list-disc pl-5 text-xs text-slate-700 space-y-1">
-                            <template x-for="item in result.applied">
-                                <li x-text="item.name + ' (' + item.score + '점)'"></li>
-                            </template>
-                        </ul>
-                    </div>
-                    <div x-show="result?.excluded?.length">
-                        <p class="text-xs font-bold text-rose-700 mb-1">제외된 항목 (상한 및 중복 규칙):</p>
-                        <ul class="list-disc pl-5 text-xs text-slate-500 space-y-1">
-                            <template x-for="item in result.excluded">
-                                <li x-text="item.name + ' — ' + item.reason"></li>
-                            </template>
-                        </ul>
-                    </div>
-                </div>
             </div>
-        </div>
 
-        <!-- Tab 3: Revisions -->
-        <div x-show="currentTab === 'revisions'" class="space-y-6">
-            <div class="bg-white border border-slate-200 rounded-xl p-8 shadow-sm">
-                <h2 class="text-xl font-bold text-slate-900 mb-2">정정공고 전후 비교</h2>
-                <p class="text-sm text-slate-600 mb-6">마감일, 시험과목 등이 변경된 공고의 정정 전후 이력을 정확하게 비교합니다.</p>
-                
-                <div class="space-y-4">
-                    <template x-for="rev in revisions" :key="rev.revision_id">
-                        <div class="border border-red-200 bg-red-50/40 rounded-xl p-6 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="px-2.5 py-1 bg-red-600 text-white rounded text-xs font-bold" x-text="rev.institution"></span>
-                                <span class="text-xs text-slate-500 font-semibold" x-text="'정정일시: ' + rev.revision_date"></span>
-                            </div>
-                            <h3 class="font-bold text-slate-900" x-text="rev.title"></h3>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-lg border border-red-100 text-sm">
-                                <div>
-                                    <span class="text-xs font-bold text-slate-400 block mb-1">변경 전 (<span x-text="rev.target_field"></span>)</span>
-                                    <span class="text-rose-600 font-bold line-through" x-text="rev.old_value"></span>
-                                </div>
-                                <div>
-                                    <span class="text-xs font-bold text-slate-400 block mb-1">변경 후 (<span x-text="rev.target_field"></span>)</span>
-                                    <span class="text-emerald-600 font-bold" x-text="rev.new_value"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-
-    </main>
+        </main>
+    </div>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-8 mt-16 text-center text-xs text-slate-500">
-        <p class="font-semibold text-slate-700 mb-1">공공기관 채용공고·가산점 플랫폼 (모하지 스타일 벤치마킹)</p>
-        <p>&copy; 2026 고용정보원 연합 협력 산출물 · All rights reserved.</p>
+    <footer class="bg-white border-t border-slate-200 py-10 mt-16 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-6 space-y-2">
+            <p class="font-bold text-slate-800 text-sm">대한민국 공공기관 채용정보 및 가산점 포털시스템</p>
+            <p>고용정보원 연합 협력 프로젝트 · 투명하고 공정한 채용 정보를 제공합니다.</p>
+            <p class="text-slate-400">&copy; 2026 Public Recruitment Portal. All rights reserved.</p>
+        </div>
     </footer>
 
     <script>
