@@ -1,0 +1,69 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import archive
+import app as service
+
+
+class PublicApiTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / 'api.db'
+        service.DB_PATH = str(self.path)
+        with archive.connect(self.path) as db:
+            job = dict(notice_id='KEIS-9', source_type='KEIS', institution='기관', title='공고 9',
+                       posted_date='2026-01-01', deadline='2026-01-31', employment_type='정규직',
+                       region='서울', original_url='https://www.keis.or.kr/keis/ko/bbs/236/detail.do?pstSn=9')
+            doc = dict(url=job['original_url'], name='본문', media_type='text/html', error=None,
+                       content=b'<p>x</p>', text='한국사능력검정시험 2급 1급')
+            self.version = archive.save_notice(db, job, [doc])
+            # A second, never-reviewed notice must stay unreviewed.
+            plain = dict(job, notice_id='KEIS-10', title='공고 10', original_url=job['original_url'] + '0')
+            self.plain_version = archive.save_notice(db, plain, [dict(doc, url=plain['original_url'])])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_jobs_are_current_archive_rows_with_collection_date(self):
+        rows = service.jobs_from_archive()
+        self.assertEqual(sorted(r['notice_id'] for r in rows), ['KEIS-10', 'KEIS-9'])
+        self.assertTrue(rows[0]['collected_at'].startswith('20'))
+
+    def test_jobs_without_review_have_no_calculation_rules(self):
+        rule_view = service.public_rules('KEIS-10')
+        self.assertEqual(rule_view['status'], 'unreviewed')
+        self.assertEqual(rule_view['groups'], [])
+
+    def test_calculation_uses_only_reviewed_items_and_rejects_free_scores(self):
+        with archive.connect(self.path) as db:
+            archive.publish_review(db, 'KEIS-9', self.version, 'test', True,
+                [{'term': '한국사', 'kind': 'score', 'scope': '전체', 'document_id': 1, 'location': '표',
+                  'quote': '한국사능력검정시험 2급 1급'}],
+                [{'group': '한국사', 'calculation_type': 'SAME_EXAM_HIGHEST', 'document_id': 1, 'location': '각주',
+                  'quote': '한국사능력검정시험 2급 1급',
+                  'items': [{'name': '한국사능력검정시험 2급', 'score': 5}, {'name': '한국사능력검정시험 1급', 'score': 10}]}])
+        result = service.calculate_public('KEIS-9', {'selected': ['한국사능력검정시험 2급', '한국사능력검정시험 1급']})
+        self.assertEqual(result['total_score'], 10)
+        self.assertEqual(result['applied'][0]['name'], '한국사능력검정시험 1급')
+        with self.assertRaisesRegex(ValueError, '검수'):
+            service.calculate_public('KEIS-9', {'selected': ['없는 자격증']})
+
+
+class HistoryTest(PublicApiTest):
+    def test_history_counts_each_reviewed_notice_once_per_kind(self):
+        with archive.connect(self.path) as db:
+            archive.publish_review(db, 'KEIS-9', self.version, 'test', True,
+                [{'term': '한국사', 'kind': 'score', 'scope': '전체', 'document_id': 1, 'location': '표', 'quote': '한국사능력검정시험 2급 1급'},
+                 {'term': '한국사', 'kind': 'score', 'scope': '전체', 'document_id': 1, 'location': '표', 'quote': '한국사능력검정시험 2급 1급'}],
+                [])
+        result = service.api_history('한국사')
+        self.assertEqual(result['reviewed_notices'], 1)
+        self.assertEqual(result['by_kind'], {'score': 1})
+
+    def test_history_without_reviews_reports_zero_sample_not_statistics(self):
+        self.assertEqual(service.api_history('한국사')['reviewed_notices'], 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

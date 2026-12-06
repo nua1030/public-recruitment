@@ -18,7 +18,20 @@ class BonusRuleEngine:
         applied = []
         excluded = []
 
-        if calc_type == "HIGHEST":
+        if calc_type == "SAME_EXAM_HIGHEST":
+            # 원문: "동일 자격시험의 경우 높은 급수 1개만 인정" — exam별로 최고 점수 1개만 적용
+            best_by_exam = {}
+            for item in user_items:
+                key = item.get("exam") or item.get("name")
+                if key not in best_by_exam or item.get("score", 0) > best_by_exam[key].get("score", 0):
+                    best_by_exam[key] = item
+            for item in user_items:
+                key = item.get("exam") or item.get("name")
+                if best_by_exam[key] is item:
+                    applied.append(item)
+                else:
+                    excluded.append({**item, "reason": "동일 자격시험 중 높은 급수 1개만 인정"})
+        elif calc_type == "HIGHEST":
             if user_items:
                 # 가장 점수가 높은 1개만 적용
                 best = max(user_items, key=lambda x: x.get("score", 0))

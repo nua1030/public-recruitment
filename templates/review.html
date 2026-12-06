@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>검수 · 공공채용 안내</title>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    :root{--ink:#17324d;--muted:#5f7182;--blue:#2359a8;--line:#d6e0e8;--paper:#f7fafc;--ok:#246b6b;--warn:#8a4d1e;--bad:#8a2f2f}
+    *{box-sizing:border-box}body{margin:0;font-family:Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:15px;line-height:1.55}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    header h1{font-size:17px;margin:0;font-weight:750}header a{color:var(--blue);font-weight:650;text-decoration:none}
+    .layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 62px)}
+    aside{border-right:1px solid var(--line);background:#fff;padding:18px;overflow:auto;max-height:calc(100vh - 62px)}
+    main{padding:24px;display:grid;gap:20px;align-content:start}
+    input,select,textarea,button{font:inherit}
+    .token{width:100%;padding:9px 10px;border:1px solid #bccbd7;border-radius:3px;margin-bottom:14px}
+    .notice-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #e6edf2;background:none;padding:12px 6px;cursor:pointer;color:var(--ink)}
+    .notice-item:hover,.notice-item[aria-current="true"]{background:#eef4f9}
+    .notice-item small{display:block;color:var(--muted);font-size:12px}
+    .doc{border:1px solid var(--line);background:#fff;padding:14px 16px}
+    .doc h3{font-size:14px;margin:0 0 6px}.doc-text{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:13px;color:#33495e;background:#fbfdfe;padding:10px;border:1px solid #e6edf2}
+    .doc-text mark{background:#fde9bf}
+    fieldset{border:1px solid var(--line);background:#fff;padding:16px}legend{font-weight:750;padding:0 6px}
+    .row{display:grid;grid-template-columns:150px 1fr;gap:10px;margin-bottom:10px;align-items:start}
+    .row label{font-size:13px;color:var(--muted);padding-top:9px}
+    .field{width:100%;padding:9px 10px;border:1px solid #bccbd7;border-radius:3px;background:#fff}
+    .btn{background:var(--blue);color:#fff;border:0;padding:10px 16px;border-radius:3px;font-weight:700;cursor:pointer}
+    .btn.ghost{background:#fff;color:var(--blue);border:1px solid #9fb9d6}
+    .msg{padding:10px 12px;border-left:3px solid var(--ok);background:#eef7f5;font-size:14px}.msg.err{border-color:var(--bad);background:#fbeeee}
+    .hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+    @media(max-width:860px){.layout{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:1px solid var(--line)}.row{grid-template-columns:1fr}}
+    :focus-visible{outline:3px solid #63a5df;outline-offset:2px}
+  </style>
+</head>
+<body>
+<header><h1>검수 · 조건과 가산점 근거 확인</h1><a href="/">공개 화면으로</a></header>
+<div class="layout">
+  <aside>
+    <label for="token">검수 토큰</label>
+    <input id="token" class="token" type="password" autocomplete="off" placeholder="서버에 설정된 검수 토큰">
+    <button class="btn ghost" id="load" type="button">공고 목록 불러오기</button>
+    <div id="list" style="margin-top:12px"></div>
+  </aside>
+  <main>
+    <div id="status" class="msg" hidden></div>
+    <section id="docs" aria-label="원문"><p class="hint">왼쪽에서 공고를 선택하세요. 첨부 원문의 텍스트를 확인하고, 조건으로 쓸 문장을 그대로 복사해 입력합니다.</p></section>
+    <form id="review" hidden>
+      <fieldset>
+        <legend>응시·우대·가산점 조건</legend>
+        <div class="row"><label for="term">대상 자격·용어</label><input id="term" class="field" placeholder="예: 한국사"></div>
+        <div class="row"><label for="kind">분류</label><select id="kind" class="field">
+          <option value="eligibility">응시자격</option><option value="score">가산점</option><option value="preference">기타 우대</option>
+          <option value="exam">시험과목</option><option value="excluded">불인정</option><option value="mention">단순 언급</option></select></div>
+        <div class="row"><label for="cond-scope">적용 범위</label><input id="cond-scope" class="field" placeholder="예: 공통 자격사항, 사무 직무"></div>
+        <div class="row"><label for="cond-quote">원문 인용</label><textarea id="cond-quote" class="field" rows="2" placeholder="원문과 글자 그대로 일치해야 저장됩니다"></textarea></div>
+        <div class="row"><label for="cond-doc">문서 번호</label><input id="cond-doc" class="field" type="number" min="1" placeholder="위 원문 카드의 번호"></div>
+        <div class="row"><label for="cond-loc">위치</label><input id="cond-loc" class="field" placeholder="예: 자격사항(가산점) 표"></div>
+      </fieldset>
+      <fieldset style="margin-top:14px">
+        <legend>가산점 계산 규칙 (선택)</legend>
+        <p class="hint">원문에 점수 규칙이 있을 때만 입력합니다. 같은 자격시험 중 높은 급수 1개만 인정하는 경우 “SAME_EXAM_HIGHEST”를 고릅니다.</p>
+        <div class="row"><label for="g-name">그룹 이름</label><input id="g-name" class="field" placeholder="예: 한국사능력검정시험"></div>
+        <div class="row"><label for="g-type">계산 방식</label><select id="g-type" class="field">
+          <option value="">사용 안 함</option><option value="SAME_EXAM_HIGHEST">동일 시험 중 최고 1개</option>
+          <option value="HIGHEST">그룹 내 최고 1개</option><option value="MAX_CAP">최대 개수 제한</option><option value="SUM">합산</option></select></div>
+        <div class="row"><label for="g-quote">규칙 인용</label><textarea id="g-quote" class="field" rows="2" placeholder="점수 규칙 문장을 그대로"></textarea></div>
+        <div class="row"><label for="g-doc">문서 번호</label><input id="g-doc" class="field" type="number" min="1"></div>
+        <div class="row"><label for="g-items">항목 (이름=점수, 줄바꿈)</label><textarea id="g-items" class="field" rows="3" placeholder="한국사능력검정시험 2급=5&#10;한국사능력검정시험 1급=10"></textarea></div>
+      </fieldset>
+      <div class="row" style="margin-top:14px"><label for="reviewer">검수자</label><input id="reviewer" class="field" placeholder="이름 또는 ID"></div>
+      <div class="row"><label for="checked"> </label><label><input id="checked" type="checkbox"> 과거 공고 확인 및 정정 여부를 대조했습니다</label></div>
+      <div style="display:flex;gap:10px"><button class="btn" type="button" id="add">조건 추가</button><button class="btn" type="submit">검수 저장</button></div>
+      <p class="hint" id="staged">추가된 조건: 0건 · 규칙: 0건</p>
+    </form>
+  </main>
+</div>
+<script>
+  const $=id=>document.getElementById(id);let current=null,version=null,documents=[],conditions=[],groups=[];
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function say(text,bad){const m=$('status');m.hidden=false;m.textContent=text;m.className='msg'+(bad?' err':'')}
+  function headers(){return{'Content-Type':'application/json','X-Review-Token':$('token').value}}
+  async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...headers(),...(opts.headers||{})}});const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.detail||'요청 실패');return body}
+  $('load').onclick=async()=>{try{const rows=await api('/api/review/notices');$('list').innerHTML=rows.map(r=>`<button class="notice-item" data-id="${esc(r.notice_id)}"><strong>${esc(r.title)}</strong><small>${esc(r.institution)} · 원문 ${r.documents}개 · 검수 ${r.reviews}건</small></button>`).join('')||'<p class="hint">수집된 공고가 없습니다.</p>';say(`공고 ${rows.length}건을 불러왔습니다.`)}catch(e){say(e.message,true)}};
+  $('list').onclick=async e=>{const b=e.target.closest('[data-id]');if(!b)return;document.querySelectorAll('.notice-item').forEach(x=>x.setAttribute('aria-current',String(x===b)));current=b.dataset.id;try{const d=await api(`/api/review/notices/${encodeURIComponent(current)}/documents`);version=d.version_id;documents=d.documents;conditions=[];groups=[];$('review').hidden=false;renderDocs();$('staged').textContent='추가된 조건: 0건 · 규칙: 0건'}catch(err){say(err.message,true)}};
+  function renderDocs(){$('docs').innerHTML=documents.map((d,i)=>`<article class="doc"><h3>${i+1}. ${esc(d.name)}</h3><small class="hint">${esc(d.media_type)} · ${d.bytes} bytes · 문서 번호 ${d.id}</small><div class="doc-text">${esc(d.extracted_text||'텍스트를 추출하지 못했습니다. 원본 파일을 열어 직접 확인하세요.')}</div></article>`).join('')||'<p class="hint">원문이 없습니다.</p>'}
+  $('add').onclick=()=>{const quote=$('cond-quote').value.trim();if(!$('term').value.trim()||!quote||!$('cond-doc').value){say('대상 용어, 원문 인용, 문서 번호를 입력하세요.',true);return}conditions.push({term:$('term').value.trim(),kind:$('kind').value,scope:$('cond-scope').value.trim(),quote,document_id:Number($('cond-doc').value),location:$('cond-loc').value.trim()});
+    if($('g-type').value){const items=$('g-items').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const[name,score]=l.split('=');return{name:name.trim(),score:Number(score)}});groups.push({group:$('g-name').value.trim(),calculation_type:$('g-type').value,quote:$('g-quote').value.trim(),document_id:Number($('g-doc').value),location:'',items})}
+    $('staged').textContent=`추가된 조건: ${conditions.length}건 · 규칙: ${groups.length}건`;say('조건을 임시 목록에 추가했습니다. 저장 전까지 공개되지 않습니다.')};
+  $('review').onsubmit=async e=>{e.preventDefault();try{const r=await api(`/api/review/notices/${encodeURIComponent(current)}`,{method:'POST',body:JSON.stringify({version_id:version,reviewer:$('reviewer').value,history_checked:$('checked').checked,conditions,rule_groups:groups})});say(`검수를 저장했습니다. 검수 번호 ${r.review_id}`);conditions=[];groups=[];$('staged').textContent='추가된 조건: 0건 · 규칙: 0건'}catch(err){say('저장하지 않았습니다. '+err.message,true)}};
+</script>
+</body>
+</html>

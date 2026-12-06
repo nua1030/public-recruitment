@@ -37,6 +37,114 @@ def api_get_jobs(keyword: Optional[str] = None, region: Optional[str] = None):
     return rows
 
 
+def public_rules(notice_id):
+    """Reviewed rule groups only. Anything unreviewed is reported as unreviewed, never as zero."""
+    with archive.connect(DB_PATH) as db:
+        review = archive.get_review(db, notice_id)
+    if not review:
+        return {"status": "unreviewed", "groups": [], "conditions": []}
+    return {"status": "reviewed", "reviewed_at": review["reviewed_at"], "groups": review["rule_groups"],
+            "conditions": review["conditions"]}
+
+
+def calculate_public(notice_id, payload):
+    rules = public_rules(notice_id)
+    if rules["status"] != "reviewed":
+        raise ValueError("검수된 계산 규칙이 없어 계산할 수 없습니다.")
+    selected = set(payload.get("selected", []))
+    allowed = {item["name"]: (group, item) for group in rules["groups"] for item in group["items"]}
+    unknown = selected - set(allowed)
+    if unknown:
+        raise ValueError("검수된 항목이 아닙니다: " + ", ".join(sorted(unknown)))
+    items = []
+    for name in selected:
+        group, item = allowed[name]
+        items.append({"name": name, "score": item["score"], "exam": group["group"]})
+    groups = [g for g in rules["groups"]]
+    # Apply each reviewed group with its own calculation type.
+    total, applied, excluded = 0, [], []
+    for group in groups:
+        group_items = [i for i in items if i["exam"] == group["group"]]
+        if not group_items:
+            continue
+        result = BonusRuleEngine.evaluate({"group_name": group["group"], "calculation_type": group["calculation_type"],
+                                           "max_score": group.get("max_score", 1000), "max_count": group.get("max_count", len(group_items))},
+                                          group_items)
+        total += result["total_score"]
+        applied += result["applied"]
+        excluded += result["excluded"]
+    return {"status": "reviewed", "total_score": total, "applied": applied, "excluded": excluded,
+            "reviewed_at": rules["reviewed_at"]}
+
+
+import os
+from fastapi import Header
+
+
+def require_reviewer(token):
+    expected = os.environ.get("REVIEW_TOKEN", "")
+    if not expected or token != expected:
+        raise HTTPException(status_code=403, detail="검수자 인증이 필요합니다.")
+
+
+@app.get("/api/review/notices")
+def api_review_notices(x_review_token: Optional[str] = Header(default=None)):
+    require_reviewer(x_review_token)
+    with archive.connect(DB_PATH) as db:
+        rows = db.execute("""SELECT n.notice_id, n.institution, n.title, n.original_url, v.id AS version_id,
+            v.collected_at, (SELECT COUNT(*) FROM source_documents d WHERE d.version_id=v.id) AS documents,
+            (SELECT COUNT(*) FROM notice_reviews r WHERE r.version_id=v.id) AS reviews
+            FROM current_versions v JOIN notices n ON n.notice_id=v.notice_id ORDER BY n.notice_id DESC""").fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.get("/api/review/notices/{notice_id}/documents")
+def api_review_documents(notice_id: str, x_review_token: Optional[str] = Header(default=None)):
+    require_reviewer(x_review_token)
+    with archive.connect(DB_PATH) as db:
+        version = db.execute("SELECT id FROM current_versions WHERE notice_id=?", (notice_id,)).fetchone()
+        if not version:
+            raise HTTPException(status_code=404, detail="공고가 없습니다.")
+        docs = db.execute("""SELECT id, name, media_type, length(content) AS bytes, extracted_text
+            FROM source_documents WHERE version_id=? ORDER BY id""", (version["id"],)).fetchall()
+    return {"version_id": version["id"], "documents": [{**dict(d), "extracted_text": d["extracted_text"][:20000]} for d in docs]}
+
+
+@app.post("/api/review/notices/{notice_id}")
+def api_review_save(notice_id: str, payload: dict, x_review_token: Optional[str] = Header(default=None)):
+    require_reviewer(x_review_token)
+    try:
+        with archive.connect(DB_PATH) as db:
+            version = db.execute("SELECT id FROM current_versions WHERE notice_id=?", (notice_id,)).fetchone()
+            if not version or version["id"] != payload.get("version_id"):
+                raise ValueError("공고 원문이 바뀌었습니다. 다시 불러온 뒤 검수하세요.")
+            review_id = archive.publish_review(db, notice_id, version["id"], payload.get("reviewer") or "reviewer",
+                                               bool(payload.get("history_checked")), payload.get("conditions", []),
+                                               payload.get("rule_groups", []))
+    except (ValueError, KeyError, TypeError) as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    return {"review_id": review_id}
+
+
+@app.get("/review", response_class=HTMLResponse)
+def review_page():
+    with open("templates/review.html", "r", encoding="utf-8") as page:
+        return page.read()
+
+
+@app.get("/api/notices/{notice_id}/rules")
+def api_notice_rules(notice_id: str):
+    return public_rules(notice_id)
+
+
+@app.post("/api/notices/{notice_id}/calculate")
+def api_notice_calculate(notice_id: str, payload: dict):
+    try:
+        return calculate_public(notice_id, payload)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
 @app.get("/api/revisions")
 def api_get_revisions():
     # Revisions are published only after manual verification; none are verified from the crawler yet.
@@ -63,8 +171,26 @@ def api_evaluate(req: CalcRequest):
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    with open("templates/index.html", "r", encoding="utf-8") as page:
+    with open("templates/public.html", "r", encoding="utf-8") as page:
         return page.read()
+
+
+@app.get("/api/history")
+def api_history(term: Optional[str] = None):
+    """Counts only reviewed notices. Each row is one notice, so repeated mentions inside one notice are not inflated."""
+    with archive.connect(DB_PATH) as db:
+        reviewed = db.execute("""SELECT v.notice_id, r.conditions FROM current_reviews r
+            JOIN current_versions v ON v.id = r.version_id""").fetchall()
+    sample = len(reviewed)
+    counts = {}
+    for row in reviewed:
+        for cond in json.loads(row["conditions"]):
+            if term and term not in cond.get("term", ""):
+                continue
+            kind = cond.get("kind", "mention")
+            counts.setdefault(kind, set()).add(row["notice_id"])
+    return {"reviewed_notices": sample, "term": term,
+            "by_kind": {kind: len(ids) for kind, ids in counts.items()}}
 
 
 @app.get("/api/status")

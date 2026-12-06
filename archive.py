@@ -69,7 +69,7 @@ def save_notice(db, notice, documents):
 
 KINDS = {'eligibility': '응시자격', 'score': '가산점', 'preference': '기타 우대',
          'exam': '시험과목', 'excluded': '불인정', 'mention': '단순 언급'}
-CALC_TYPES = {'HIGHEST', 'MAX_CAP', 'SUM'}
+CALC_TYPES = {'HIGHEST', 'MAX_CAP', 'SUM', 'SAME_EXAM_HIGHEST'}
 
 
 def get_review(db, notice_id):
