@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 import requests
 from bs4 import BeautifulSoup
 import archive
+import hwp_text
 
 KEIS_BOARD = 'https://www.keis.or.kr/keis/ko/bbs/236/'
 KEPENC_URL = 'https://www.kepco-enc.com/board.es?mid=a10106020100&bid=0002&act=view&list_no=45062'
@@ -164,6 +165,7 @@ def parse_detail(notice, html_input):
 
 
 def extract_attachment_text(media_type, content):
+    """Body text for review evidence. Failures return '' and the document stays unreviewable."""
     if not content:
         return ''
     if 'pdf' in media_type or content.startswith(b'%PDF'):
@@ -173,6 +175,14 @@ def extract_attachment_text(media_type, content):
                 return res.stdout.decode('utf-8', errors='replace')
         except Exception:
             pass
+    elif content.startswith(b'\xd0\xcf\x11\xe0') and ('hwp' in media_type or media_type == 'application/octet-stream'):
+        with tempfile.NamedTemporaryFile(suffix='.hwp') as tmp:
+            tmp.write(content)
+            tmp.flush()
+            try:
+                return hwp_text.extract_text(tmp.name)
+            except Exception:
+                return ''
     return ''
 
 
@@ -201,7 +211,7 @@ def process_notice(db, session, notice, max_depth=2):
     for link_url, link_name in links:
         content, err = download_attachment(session, link_url, url)
         media_type = 'application/zip' if link_url.endswith('.zip') or (content and content.startswith(b'PK')) else 'application/octet-stream'
-        text = ''
+        text = extract_attachment_text(media_type, content) if content else ''
         if content and content.startswith(b'PK'):
             try:
                 with zipfile.ZipFile(io.BytesIO(content)) as z:

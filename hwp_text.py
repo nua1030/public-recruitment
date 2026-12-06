@@ -10,6 +10,10 @@ import zlib
 import olefile
 
 PARA_TEXT = 67
+# Extended control codes occupy 8 WCHARs in PARA_TEXT: the code plus 7 payload units.
+# Skip the payload, otherwise table/field bytes leak into the text as CJK noise (e.g. 捤獥汤捯).
+EXTENDED_CONTROLS = {1, 2, 3, 11, 12, 14, 15, 16, 17, 18, 21, 22, 23}
+LINE_CONTROLS = {10, 13}
 
 
 def _records(data):
@@ -23,6 +27,28 @@ def _records(data):
             i += 4
         yield tag, data[i:i + size]
         i += size
+
+
+def _para_text(body):
+    units = [struct.unpack('<H', body[i:i + 2])[0] for i in range(0, len(body) - 1, 2)]
+    out, i = [], 0
+    while i < len(units):
+        code = units[i]
+        if 0xD800 <= code <= 0xDFFF:
+            # Lone surrogates cannot be stored as UTF-8 and would abort the whole notice save.
+            pass
+        elif code >= 32:
+            out.append(chr(code))
+        elif code in EXTENDED_CONTROLS:
+            i += 7
+        elif code in LINE_CONTROLS:
+            out.append('\n')
+        elif code == 9:
+            out.append('\t')
+        elif code in (30, 31):
+            out.append(' ')
+        i += 1
+    return ''.join(out)
 
 
 def extract_text(path):
@@ -41,8 +67,7 @@ def extract_text(path):
             data = zlib.decompress(raw, -15) if compressed else raw
             for tag, body in _records(data):
                 if tag == PARA_TEXT:
-                    text = body.decode('utf-16-le', errors='ignore')
-                    lines.append(''.join(ch for ch in text if ch >= ' ' or ch in '\n\t'))
+                    lines.append(_para_text(body))
         return '\n'.join(lines)
     finally:
         ole.close()
