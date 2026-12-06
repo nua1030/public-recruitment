@@ -1,0 +1,9 @@
+[Unit]
+Description=Public recruitment crawler (KEIS board + KEPENC notice)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=hermes
+WorkingDirectory=/home/hermes/recruitment-service
+ExecStart=/home/hermes/recruitment-service/.venv/bin/python crawler.py --pages 3 --kepenc --db /home/hermes/recruitment-service/recruitment.db

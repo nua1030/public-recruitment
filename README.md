@@ -1,6 +1,10 @@
-# 공공채용 안내 · 시범 서비스
+# 공공채용 안내
 
-공공기관 채용공고, 지원조건, 정정 이력을 원문 근거와 연결하려는 시범 웹앱입니다. **현재 목록 3건은 기존 시연 데이터이며 실시간 수집 데이터가 아닙니다.** 검수된 가산점 규칙과 과거 공고 통계는 아직 연결되지 않아 계산·통계를 표시하지 않습니다.
+공공기관 채용공고, 지원조건, 정정 이력을 원문 근거와 연결하는 웹앱입니다.
+
+- **공고 목록**: 크롤러가 수집해 `recruitment.db`에 저장한 공식 원문 기준(KEIS 게시판 3페이지 + 한국전력기술 공고 1건).
+- **수집 주기**: `public-recruitment-crawl.timer`가 6시간마다 실행합니다.
+- **미구현**: 검수 완료 전 가산점 계산, 정정 이력 공개, 과거 공고 통계는 표시하지 않습니다.
 
 ## 화면 구조
 
@@ -21,6 +25,14 @@ python3 test_engine.py
 ```
 
 DB(`recruitment.db`)와 Python 캐시는 Git에서 제외합니다. 서버 배포는 `public-recruitment.service`, Caddy는 `job.nua.me.kr.caddyfile`을 참고하세요. 서비스 파일의 Python 경로는 서버 환경에 맞게 변경해야 합니다.
+
+## 운영
+
+```bash
+sudo systemctl status public-recruitment-crawl.timer
+sudo systemctl start public-recruitment-crawl.service   # 수동 1회 수집
+curl http://127.0.0.1:58765/api/status                  # 수집 건수·마지막 수집 시각
+```
 
 ## 남은 구현
 
