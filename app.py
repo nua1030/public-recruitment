@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 import sqlite3
 import json
@@ -82,10 +83,28 @@ import os
 from fastapi import Header
 
 
+REVIEWERS_FILE = os.environ.get("REVIEWERS_FILE", "/etc/public-recruitment/reviewers.json")
+
+
+def _load_reviewers():
+    """reviewers.json: {"<reviewer_id>": "<sha256 hex of token>"}. Plaintext tokens are never stored."""
+    try:
+        with open(REVIEWERS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def require_reviewer(token):
-    expected = os.environ.get("REVIEW_TOKEN", "")
-    if not expected or not hmac.compare_digest((token or "").encode(), expected.encode()):
+    """Return the reviewer id for a valid token, else 403. Ids come from the server file, not the form."""
+    if not token:
         raise HTTPException(status_code=403, detail="검수자 인증이 필요합니다.")
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    for reviewer_id, expected in _load_reviewers().items():
+        if hmac.compare_digest(digest, str(expected)):
+            return reviewer_id
+    raise HTTPException(status_code=403, detail="검수자 인증이 필요합니다.")
 
 
 @app.get("/api/review/notices")
@@ -113,13 +132,13 @@ def api_review_documents(notice_id: str, x_review_token: Optional[str] = Header(
 
 @app.post("/api/review/notices/{notice_id}")
 def api_review_save(notice_id: str, payload: dict, x_review_token: Optional[str] = Header(default=None)):
-    require_reviewer(x_review_token)
+    reviewer_id = require_reviewer(x_review_token)
     try:
         with archive.connect(DB_PATH) as db:
             version = db.execute("SELECT id FROM current_versions WHERE notice_id=?", (notice_id,)).fetchone()
             if not version or version["id"] != payload.get("version_id"):
                 raise ValueError("공고 원문이 바뀌었습니다. 다시 불러온 뒤 검수하세요.")
-            review_id = archive.publish_review(db, notice_id, version["id"], payload.get("reviewer") or "reviewer",
+            review_id = archive.publish_review(db, notice_id, version["id"], reviewer_id,
                                                bool(payload.get("history_checked")), payload.get("conditions", []),
                                                payload.get("rule_groups", []))
     except (ValueError, KeyError, TypeError) as error:

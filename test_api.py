@@ -78,5 +78,46 @@ class RevisionsTest(PublicApiTest):
         self.assertEqual(rows[0]['new_value'], '회계학개론')
 
 
+class ReviewerAuthTest(PublicApiTest):
+    def setUp(self):
+        super().setUp()
+        import hashlib, json
+        self.reviewers = Path(self.tmp.name) / 'reviewers.json'
+        self.reviewers.write_text(json.dumps({
+            'kim': hashlib.sha256(b'token-kim').hexdigest(),
+            'lee': hashlib.sha256(b'token-lee').hexdigest()}), encoding='utf-8')
+        self._old = service.REVIEWERS_FILE
+        service.REVIEWERS_FILE = str(self.reviewers)
+
+    def tearDown(self):
+        service.REVIEWERS_FILE = self._old
+        super().tearDown()
+
+    def test_valid_token_returns_its_reviewer_id(self):
+        self.assertEqual(service.require_reviewer('token-kim'), 'kim')
+        self.assertEqual(service.require_reviewer('token-lee'), 'lee')
+
+    def test_missing_or_wrong_token_is_rejected(self):
+        from fastapi import HTTPException
+        for bad in [None, '', 'token-x', 'token-kim ']:
+            with self.assertRaises(HTTPException) as cm:
+                service.require_reviewer(bad)
+            self.assertEqual(cm.exception.status_code, 403)
+
+    def test_plaintext_tokens_are_not_in_the_file(self):
+        self.assertNotIn('token-kim', self.reviewers.read_text(encoding='utf-8'))
+
+    def test_review_is_recorded_under_token_owner_not_form_field(self):
+        with archive.connect(self.path) as db:
+            doc_id = db.execute('SELECT id FROM source_documents WHERE version_id=?', (self.version,)).fetchone()[0]
+        rid = None
+        with archive.connect(self.path) as db:
+            rid = archive.publish_review(db, 'KEIS-9', self.version, service.require_reviewer('token-lee'), True,
+                [{'term': '한국사', 'kind': 'score', 'scope': 's', 'document_id': doc_id, 'location': 'l',
+                  'quote': '한국사능력검정시험 2급 1급'}], [])
+            row = db.execute('SELECT reviewer FROM notice_reviews WHERE id=?', (rid,)).fetchone()
+        self.assertEqual(row['reviewer'], 'lee')
+
+
 if __name__ == '__main__':
     unittest.main()

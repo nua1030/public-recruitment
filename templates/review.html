@@ -68,7 +68,7 @@
         <div class="row"><label for="g-doc">문서 번호</label><input id="g-doc" class="field" type="number" min="1"></div>
         <div class="row"><label for="g-items">항목 (이름=점수, 줄바꿈)</label><textarea id="g-items" class="field" rows="3" placeholder="한국사능력검정시험 2급=5&#10;한국사능력검정시험 1급=10"></textarea></div>
       </fieldset>
-      <div class="row" style="margin-top:14px"><label for="reviewer">검수자</label><input id="reviewer" class="field" placeholder="이름 또는 ID"></div>
+      <p class="hint" style="margin-top:14px">검수자는 입력한 토큰으로 자동 기록됩니다.</p>
       <div class="row"><label for="checked"> </label><label><input id="checked" type="checkbox"> 과거 공고 확인 및 정정 여부를 대조했습니다</label></div>
       <div style="display:flex;gap:10px"><button class="btn" type="button" id="add">조건 추가</button><button class="btn" type="submit">검수 저장</button></div>
       <p class="hint" id="staged">추가된 조건: 0건 · 규칙: 0건</p>
@@ -87,7 +87,7 @@
   $('add').onclick=()=>{const quote=$('cond-quote').value.trim();if(!$('term').value.trim()||!quote||!$('cond-doc').value){say('대상 용어, 원문 인용, 문서 번호를 입력하세요.',true);return}conditions.push({term:$('term').value.trim(),kind:$('kind').value,scope:$('cond-scope').value.trim(),quote,document_id:Number($('cond-doc').value),location:$('cond-loc').value.trim()});
     if($('g-type').value){const items=$('g-items').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const[name,score]=l.split('=');return{name:name.trim(),score:Number(score)}});groups.push({group:$('g-name').value.trim(),calculation_type:$('g-type').value,quote:$('g-quote').value.trim(),document_id:Number($('g-doc').value),location:'',items})}
     $('staged').textContent=`추가된 조건: ${conditions.length}건 · 규칙: ${groups.length}건`;say('조건을 임시 목록에 추가했습니다. 저장 전까지 공개되지 않습니다.')};
-  $('review').onsubmit=async e=>{e.preventDefault();try{const r=await api(`/api/review/notices/${encodeURIComponent(current)}`,{method:'POST',body:JSON.stringify({version_id:version,reviewer:$('reviewer').value,history_checked:$('checked').checked,conditions,rule_groups:groups})});say(`검수를 저장했습니다. 검수 번호 ${r.review_id}`);conditions=[];groups=[];$('staged').textContent='추가된 조건: 0건 · 규칙: 0건'}catch(err){say('저장하지 않았습니다. '+err.message,true)}};
+  $('review').onsubmit=async e=>{e.preventDefault();try{const r=await api(`/api/review/notices/${encodeURIComponent(current)}`,{method:'POST',body:JSON.stringify({version_id:version,history_checked:$('checked').checked,conditions,rule_groups:groups})});say(`검수를 저장했습니다. 검수 번호 ${r.review_id}`);conditions=[];groups=[];$('staged').textContent='추가된 조건: 0건 · 규칙: 0건'}catch(err){say('저장하지 않았습니다. '+err.message,true)}};
 </script>
 </body>
 </html>
