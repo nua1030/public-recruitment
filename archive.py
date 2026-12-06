@@ -69,6 +69,7 @@ def save_notice(db, notice, documents):
 
 KINDS = {'eligibility': '응시자격', 'score': '가산점', 'preference': '기타 우대',
          'exam': '시험과목', 'excluded': '불인정', 'mention': '단순 언급'}
+CALC_TYPES = {'HIGHEST', 'MAX_CAP', 'SUM'}
 
 
 def get_review(db, notice_id):
@@ -95,6 +96,12 @@ def publish_review(db, notice_id, version, reviewer, history_checked, conditions
 
     conditions = [check_evidence(c) for c in conditions]
     rule_groups = [check_evidence(g) for g in rule_groups]
+    for group in rule_groups:
+        if not group.get('group') or group.get('calculation_type') not in CALC_TYPES:
+            raise ValueError('가산점 그룹에는 group과 calculation_type(HIGHEST/MAX_CAP/SUM)이 필요합니다.')
+        for item in group.get('items', []):
+            if not item.get('name') or not isinstance(item.get('score'), (int, float)):
+                raise ValueError('가산점 항목에는 name과 숫자 score가 필요합니다.')
     return db.execute('''INSERT INTO notice_reviews(version_id,reviewed_at,reviewer,history_checked,conditions,rule_groups)
         VALUES(?,?,?,?,?,?)''', (version, now(), reviewer, history_checked, json.dumps(conditions, ensure_ascii=False),
                                  json.dumps(rule_groups, ensure_ascii=False))).lastrowid

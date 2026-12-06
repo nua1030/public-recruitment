@@ -19,13 +19,13 @@
   </style>
 </head>
 <body>
-  <div class="utility"><div class="wrap"><span>공공기관 채용공고와 지원 조건을 함께 살펴보세요</span><span>시범 서비스 · 현재 표본 데이터</span></div></div>
+  <div class="utility"><div class="wrap"><span>공공기관 채용공고와 지원 조건을 함께 살펴보세요</span><span><span id="crawl-status">수집 상태 확인 중</span></span></div></div>
   <header class="masthead"><div class="wrap mast-inner">
     <a class="brand" href="#home" aria-label="공공채용 안내 홈"><span class="brand-mark"><span>공</span></span><span><span class="brand-name">공공채용 안내</span><br><span class="brand-sub">공고 · 조건 · 근거</span></span></a>
     <button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false">☰</button>
     <nav class="nav" aria-label="주요 메뉴"><a href="#jobs">채용공고</a><a href="#conditions">지원조건 읽기</a><a href="#history">지난 공고</a><a href="#revisions">정정 이력</a></nav>
   </div></header>
-  <div class="demo-strip"><div class="wrap"><span aria-hidden="true">●</span><span>시범 화면입니다. 목록과 정정 사례 일부는 예시 데이터이며, 검수 완료된 실시간 공고 서비스가 아닙니다.</span></div></div>
+  <div class="demo-strip"><div class="wrap"><span aria-hidden="true">●</span><span><span id="status-line">수집 상태를 확인하는 중입니다. 수집되지 않은 공고는 표시하지 않습니다.</span></span></div></div>
 
   <main>
     <section id="home" class="hero">
@@ -52,7 +52,7 @@
         </div>
         <div class="results-meta"><span id="count"><strong>불러오는 중</strong></span><span>마감일과 원문을 함께 확인하세요</span></div>
         <div class="table-shell"><table class="jobs-table"><thead><tr><th scope="col">기관</th><th scope="col">공고명 · 모집 분야</th><th scope="col">지역</th><th scope="col">고용형태</th><th scope="col">마감</th><th scope="col">출처</th></tr></thead><tbody id="job-rows"></tbody></table><div class="empty" id="empty" hidden>조건에 맞는 공고가 없습니다. 검색어나 필터를 바꿔보세요.</div></div>
-        <p class="evidence" style="margin-top:14px">목록에 포함된 예시 데이터는 실제 최신 공고로 보장되지 않습니다. 원문 링크에서 최신 내용과 지원 상태를 확인하세요.</p>
+        <p class="evidence" style="margin-top:14px">목록은 크롤러가 마지막으로 확인한 공고입니다. 마감과 지원 상태는 반드시 공식 원문에서 다시 확인하세요.</p>
       </div>
     </section>
 
@@ -92,12 +92,13 @@
     </section>
   </main>
 
-  <footer class="footer"><div class="wrap footer-inner"><div><strong>공공채용 안내</strong><br>공고와 지원조건을 원문 근거와 함께 살펴봅니다.</div><div>시범 서비스 · 화면의 공고는 일부 예시 데이터입니다.</div></div></footer>
+  <footer class="footer"><div class="wrap footer-inner"><div><strong>공공채용 안내</strong><br>공고와 지원조건을 원문 근거와 함께 살펴봅니다.</div><div>수집 방식과 한계는 README에 기록합니다.</div></div></footer>
   <script>
     const rows=document.getElementById('job-rows'),count=document.getElementById('count'),empty=document.getElementById('empty');let jobs=[];let revisions=[];
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function closed(deadline){if(!deadline)return false;const d=new Date(deadline.replaceAll('.','-')+'T23:59:59');return !Number.isNaN(+d)&&d<new Date()}
-    function renderJobs(){const q=document.getElementById('keyword').value.trim().toLowerCase(),r=document.getElementById('region').value,e=document.getElementById('employment').value,s=document.getElementById('state').value;const found=jobs.filter(j=>(!q||`${j.institution} ${j.title}`.toLowerCase().includes(q))&&(!r||j.region===r)&&(!e||j.employment_type?.includes(e))&&(!s||(j.deadline&&(s==='closed')===closed(j.deadline))));count.innerHTML=`<strong>${found.length}건</strong> · 현재 화면의 시연 데이터`;empty.hidden=found.length>0;rows.innerHTML=found.map(j=>`<tr><td class="org">${esc(j.institution)}<span class="subline">${esc(j.source_type||'출처 미상')} · 예시</span></td><td><button class="job-title" data-detail="${esc(j.notice_id)}" aria-expanded="false">${esc(j.title)}</button><span class="subline">모집 분야와 상세 지원조건은 원문에서 확인</span></td><td>${esc(j.region||'미기재')}</td><td>${esc(j.employment_type||'미기재')}</td><td class="deadline">${esc(j.deadline||'원문 확인')}</td><td><a class="source-link" href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer">공식 원문 ↗</a></td></tr><tr class="detail-row" id="detail-${esc(j.notice_id)}" hidden><td colspan="6"><div class="detail-pane"><div><h3>지원조건 확인</h3><p>이 시연 항목에는 모집 분야·응시자격·전형별 가점 검수 데이터가 연결되어 있지 않습니다.</p><p class="evidence">실제 지원 가능 여부와 마감 상태는 반드시 원문에서 확인하세요.</p></div><div><h3>출처</h3><p>${esc(j.institution)} · ${esc(j.source_type||'출처 미상')}</p><div class="detail-actions"><a href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer">공고 원문 열기 ↗</a></div></div></div></td></tr>`).join('')}
+    function renderJobs(){const q=document.getElementById('keyword').value.trim().toLowerCase(),r=document.getElementById('region').value,e=document.getElementById('employment').value,s=document.getElementById('state').value;const found=jobs.filter(j=>(!q||`${j.institution} ${j.title}`.toLowerCase().includes(q))&&(!r||j.region===r)&&(!e||j.employment_type?.includes(e))&&(!s||(j.deadline&&(s==='closed')===closed(j.deadline))));count.innerHTML=`<strong>${found.length}건</strong> · 수집 기준`;empty.hidden=found.length>0;rows.innerHTML=found.map(j=>`<tr><td class="org">${esc(j.institution)}<span class="subline">${esc(j.source_type||'출처 미상')} · 확인 ${esc((j.collected_at||'').slice(0,10))}</span></td><td><button class="job-title" data-detail="${esc(j.notice_id)}" aria-expanded="false">${esc(j.title)}</button><span class="subline">모집 분야와 상세 지원조건은 원문에서 확인</span></td><td>${esc(j.region||'미기재')}</td><td>${esc(j.employment_type||'미기재')}</td><td class="deadline">${esc(j.deadline||'원문 확인')}</td><td><a class="source-link" href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer">공식 원문 ↗</a></td></tr><tr class="detail-row" id="detail-${esc(j.notice_id)}" hidden><td colspan="6"><div class="detail-pane"><div><h3>지원조건 확인</h3><p>이 시연 항목에는 모집 분야·응시자격·전형별 가점 검수 데이터가 연결되어 있지 않습니다.</p><p class="evidence">실제 지원 가능 여부와 마감 상태는 반드시 원문에서 확인하세요.</p></div><div><h3>출처</h3><p>${esc(j.institution)} · ${esc(j.source_type||'출처 미상')}</p><div class="detail-actions"><a href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer">공고 원문 열기 ↗</a></div></div></div></td></tr>`).join('')}
+    async function loadStatus(){try{const r=await fetch('/api/status');const x=await r.json();document.getElementById('crawl-status').textContent=`수집 ${x.collected_notices}건 · 마지막 확인 ${x.last_collected_at||'없음'}`;document.getElementById('status-line').textContent=x.collected_notices?'크롤러가 저장한 공고 원문을 기준으로 표시합니다.':'아직 크롤러로 수집된 공고가 없습니다.'}catch(e){document.getElementById('crawl-status').textContent='수집 상태 확인 실패'}}
     async function load(){try{const [jr,rr]=await Promise.all([fetch('/api/jobs'),fetch('/api/revisions')]);if(!jr.ok||!rr.ok)throw Error('자료를 불러오지 못했습니다.');jobs=await jr.json();revisions=await rr.json();const regions=[...new Set(jobs.map(j=>j.region).filter(Boolean))].sort();const types=[...new Set(jobs.map(j=>j.employment_type).filter(Boolean))].sort();document.getElementById('region').innerHTML='<option value="">전체 지역</option>'+regions.map(x=>`<option>${esc(x)}</option>`).join('');document.getElementById('employment').innerHTML='<option value="">전체 고용형태</option>'+types.map(x=>`<option>${esc(x)}</option>`).join('');renderJobs();renderRevisions()}catch(err){count.textContent='공고를 불러오지 못했습니다.';rows.innerHTML='';empty.hidden=false;empty.textContent='잠시 후 다시 시도해 주세요.';document.getElementById('revision-empty').hidden=false}}
     function renderRevisions(){const list=document.getElementById('revision-list'),verified=revisions.filter(r=>r.verified===1||r.verified===true);document.getElementById('revision-empty').hidden=verified.length>0;list.innerHTML=verified.map(r=>`<article class="revision reveal"><div class="rev-meta"><small>${esc(r.institution||'기관 확인 필요')}</small><strong>${esc(r.revision_date||'정정일 확인 필요')}</strong></div><div class="rev-before"><small>변경 전 · ${esc(r.target_field||'항목')}</small><p>${esc(r.old_value||'확인 필요')}</p></div><div class="rev-after"><small>변경 후 · ${esc(r.target_field||'항목')}</small><p>${esc(r.new_value||'확인 필요')}</p></div></article>${r.attachment_diff_url?`<p class="revision-note">정정 원문: <a href="${esc(r.attachment_diff_url)}" target="_blank" rel="noopener noreferrer">첨부파일 확인 ↗</a></p>`:''}`).join('');observeReveals()}
     document.getElementById('hero-search').addEventListener('submit',e=>{e.preventDefault();document.getElementById('keyword').value=document.getElementById('hero-keyword').value;renderJobs();location.hash='jobs'});
@@ -105,7 +106,7 @@
     rows.addEventListener('click',e=>{const b=e.target.closest('[data-detail]');if(!b)return;const row=document.getElementById(`detail-${b.dataset.detail}`),open=row.hidden;row.hidden=!open;b.setAttribute('aria-expanded',String(open))});
     const menu=document.querySelector('.menu-btn'),nav=document.querySelector('.nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기')});nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}});
     function observeReveals(){if(!('IntersectionObserver'in window)){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('visible'));return}const io=new IntersectionObserver(entries=>entries.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');io.unobserve(x.target)}}),{threshold:.12});document.querySelectorAll('.reveal:not(.visible)').forEach(e=>io.observe(e))}
-    observeReveals();load();document.body.classList.add('ready');
+    observeReveals();loadStatus();load();document.body.classList.add('ready');
   </script>
 </body>
 </html>

@@ -242,9 +242,10 @@ def crawl_keis(db, session, pages=1):
 
 
 def crawl_kepenc(db, session):
+    # Only identity is fixed; title/dates/region are read from the page so nothing is hand-entered.
     notice = {'notice_id': 'KEPENC-45062', 'source_type': 'KEPENC', 'institution': '한국전력기술',
-              'title': '2026년도 하반기 정규직(신입사원) 채용공고', 'employment_type': '정규직', 'region': '본사(김천)',
-              'posted_date': '2026-09-07', 'deadline': '2026-09-22', 'original_url': KEPENC_URL}
+              'title': None, 'employment_type': None, 'region': None,
+              'posted_date': None, 'deadline': None, 'original_url': KEPENC_URL}
     return 1 if process_notice(db, session, notice) else 0
 
 
