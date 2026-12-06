@@ -147,8 +147,11 @@ def api_notice_calculate(notice_id: str, payload: dict):
 
 @app.get("/api/revisions")
 def api_get_revisions():
-    # Revisions are published only after manual verification; none are verified from the crawler yet.
-    return []
+    """Only manually verified corrections (revisions.verified=1) are public."""
+    with archive.connect(DB_PATH) as db:
+        rows = db.execute("""SELECT revision_id, notice_id, revision_date, target_field, old_value, new_value,
+            attachment_diff_url FROM revisions WHERE verified=1 ORDER BY revision_date DESC, revision_id DESC""").fetchall()
+    return [dict(r) for r in rows]
 
 
 class CalcRequest(BaseModel):

@@ -65,5 +65,18 @@ class HistoryTest(PublicApiTest):
         self.assertEqual(service.api_history('한국사')['reviewed_notices'], 0)
 
 
+class RevisionsTest(PublicApiTest):
+    def test_unverified_revisions_are_hidden_and_verified_ones_are_shown(self):
+        with archive.connect(self.path) as db:
+            db.execute("""INSERT INTO revisions(notice_id,revision_date,target_field,old_value,new_value,attachment_diff_url,verified)
+                VALUES('KEIS-10','2026-09-17','시험과목','경영학개론','회계학개론','u',0)""")
+        self.assertEqual(service.api_get_revisions(), [])
+        with archive.connect(self.path) as db:
+            db.execute("UPDATE revisions SET verified=1")
+        rows = service.api_get_revisions()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['new_value'], '회계학개론')
+
+
 if __name__ == '__main__':
     unittest.main()
