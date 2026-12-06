@@ -1,3 +1,4 @@
+import hmac
 import sqlite3
 import json
 from fastapi import FastAPI, Request, Form
@@ -83,7 +84,7 @@ from fastapi import Header
 
 def require_reviewer(token):
     expected = os.environ.get("REVIEW_TOKEN", "")
-    if not expected or token != expected:
+    if not expected or not hmac.compare_digest((token or "").encode(), expected.encode()):
         raise HTTPException(status_code=403, detail="검수자 인증이 필요합니다.")
 
 
@@ -153,24 +154,6 @@ def api_get_revisions():
             attachment_diff_url FROM revisions WHERE verified=1 ORDER BY revision_date DESC, revision_id DESC""").fetchall()
     return [dict(r) for r in rows]
 
-
-class CalcRequest(BaseModel):
-    group_name: str
-    calculation_type: str
-    max_score: float
-    max_count: int
-    items: List[dict]
-
-@app.post("/api/calculator/evaluate")
-def api_evaluate(req: CalcRequest):
-    config = {
-        "group_name": req.group_name,
-        "calculation_type": req.calculation_type,
-        "max_score": req.max_score,
-        "max_count": req.max_count
-    }
-    result = BonusRuleEngine.evaluate(config, req.items)
-    return result
 
 @app.get("/", response_class=HTMLResponse)
 def index():
