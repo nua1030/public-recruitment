@@ -116,7 +116,7 @@ class ReviewerAuthTest(PublicApiTest):
                 [{'term': '한국사', 'kind': 'score', 'scope': 's', 'document_id': doc_id, 'location': 'l',
                   'quote': '한국사능력검정시험 2급 1급'}], [])
             row = db.execute('SELECT reviewer FROM notice_reviews WHERE id=?', (rid,)).fetchone()
-        self.assertEqual(row['reviewer'], 'lee')
+        self.assertEqual(row['reviewer'], 'agent-assisted (lee)')
 
 
 class StaleReviewTest(PublicApiTest):

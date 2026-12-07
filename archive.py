@@ -102,8 +102,9 @@ def publish_review(db, notice_id, version, reviewer, history_checked, conditions
         for item in group.get('items', []):
             if not item.get('name') or not isinstance(item.get('score'), (int, float)):
                 raise ValueError('가산점 항목에는 name과 숫자 score가 필요합니다.')
+    final_reviewer = f"agent-assisted ({reviewer})" if reviewer not in ("hermes-review",) and not reviewer.startswith("agent") else reviewer
     return db.execute('''INSERT INTO notice_reviews(version_id,reviewed_at,reviewer,history_checked,conditions,rule_groups)
-        VALUES(?,?,?,?,?,?)''', (version, now(), reviewer, history_checked, json.dumps(conditions, ensure_ascii=False),
+        VALUES(?,?,?,?,?,?)''', (version, now(), final_reviewer, history_checked, json.dumps(conditions, ensure_ascii=False),
                                  json.dumps(rule_groups, ensure_ascii=False))).lastrowid
 
 
