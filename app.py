@@ -42,7 +42,11 @@ def api_get_jobs(keyword: Optional[str] = None, region: Optional[str] = None):
 def public_rules(notice_id):
     """Reviewed rule groups only. Anything unreviewed is reported as unreviewed, never as zero."""
     with archive.connect(DB_PATH) as db:
-        review = archive.get_review(db, notice_id)
+        status = archive.review_status(db, notice_id)
+        review = archive.get_review(db, notice_id) if status == "reviewed" else None
+    if status == "stale":
+        # Source changed after review: show nothing that could be scored until someone re-reviews.
+        return {"status": "stale", "groups": [], "conditions": []}
     if not review:
         return {"status": "unreviewed", "groups": [], "conditions": []}
     return {"status": "reviewed", "reviewed_at": review["reviewed_at"], "groups": review["rule_groups"],
@@ -115,7 +119,12 @@ def api_review_notices(x_review_token: Optional[str] = Header(default=None)):
             v.collected_at, (SELECT COUNT(*) FROM source_documents d WHERE d.version_id=v.id) AS documents,
             (SELECT COUNT(*) FROM notice_reviews r WHERE r.version_id=v.id) AS reviews
             FROM current_versions v JOIN notices n ON n.notice_id=v.notice_id ORDER BY n.notice_id DESC""").fetchall()
-    return [dict(r) for r in rows]
+        result = []
+        for r in rows:
+            item = dict(r)
+            item["review_status"] = archive.review_status(db, item["notice_id"])
+            result.append(item)
+    return result
 
 
 @app.get("/api/review/notices/{notice_id}/documents")

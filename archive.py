@@ -105,3 +105,16 @@ def publish_review(db, notice_id, version, reviewer, history_checked, conditions
     return db.execute('''INSERT INTO notice_reviews(version_id,reviewed_at,reviewer,history_checked,conditions,rule_groups)
         VALUES(?,?,?,?,?,?)''', (version, now(), reviewer, history_checked, json.dumps(conditions, ensure_ascii=False),
                                  json.dumps(rule_groups, ensure_ascii=False))).lastrowid
+
+
+def review_status(db, notice_id):
+    """'reviewed': current version has a review. 'stale': an older version was reviewed and the source
+    changed since. 'unreviewed': never reviewed. Stale reviews never feed points."""
+    current = db.execute('SELECT id FROM current_versions WHERE notice_id=?', (notice_id,)).fetchone()
+    if not current:
+        return 'unreviewed'
+    if db.execute('SELECT 1 FROM notice_reviews WHERE version_id=?', (current['id'],)).fetchone():
+        return 'reviewed'
+    older = db.execute('''SELECT 1 FROM notice_reviews r JOIN notice_versions v ON v.id = r.version_id
+        WHERE v.notice_id = ?''', (notice_id,)).fetchone()
+    return 'stale' if older else 'unreviewed'

@@ -119,5 +119,42 @@ class ReviewerAuthTest(PublicApiTest):
         self.assertEqual(row['reviewer'], 'lee')
 
 
+class StaleReviewTest(PublicApiTest):
+    def _review_kim(self, version):
+        with archive.connect(self.path) as db:
+            did = db.execute('SELECT id FROM source_documents WHERE version_id=?', (version,)).fetchone()[0]
+            archive.publish_review(db, 'KEIS-9', version, 'kim', True,
+                [{'term': '한국사', 'kind': 'score', 'scope': 's', 'document_id': did, 'location': 'l',
+                  'quote': '한국사능력검정시험 2급 1급'}],
+                [{'group': '한국사', 'calculation_type': 'SAME_EXAM_HIGHEST', 'document_id': did,
+                  'location': 'l', 'quote': '한국사능력검정시험 2급 1급',
+                  'items': [{'name': '한국사 2급', 'score': 5}]}])
+
+    def _change_source(self):
+        job = dict(notice_id='KEIS-9', source_type='KEIS', institution='기관', title='공고 9',
+                   posted_date='2026-01-01', deadline='2026-01-31', employment_type='정규직', region='서울',
+                   original_url='https://www.keis.or.kr/keis/ko/bbs/236/detail.do?pstSn=9')
+        doc = dict(url=job['original_url'], name='본문', media_type='text/html', error=None,
+                   content=b'<p>changed</p>', text='한국사능력검정시험 2급 1급 개정')
+        with archive.connect(self.path) as db:
+            archive.save_notice(db, job, [doc])
+
+    def test_reviewed_then_source_changed_becomes_stale_and_scores_are_blocked(self):
+        self._review_kim(self.version)
+        self.assertEqual(service.public_rules('KEIS-9')['status'], 'reviewed')
+        self._change_source()
+        self.assertEqual(service.public_rules('KEIS-9')['status'], 'stale')
+        with self.assertRaises(ValueError):
+            service.calculate_public('KEIS-9', {'selected': ['한국사 2급']})
+        self.assertEqual(service.api_history('한국사')['reviewed_notices'], 0)
+
+    def test_review_status_listing_shows_stale_for_reviewer_console(self):
+        self._review_kim(self.version)
+        self._change_source()
+        with archive.connect(self.path) as db:
+            self.assertEqual(archive.review_status(db, 'KEIS-9'), 'stale')
+            self.assertEqual(archive.review_status(db, 'KEIS-10'), 'unreviewed')
+
+
 if __name__ == '__main__':
     unittest.main()
