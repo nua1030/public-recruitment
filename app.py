@@ -123,6 +123,7 @@ def api_review_notices(x_review_token: Optional[str] = Header(default=None)):
         for r in rows:
             item = dict(r)
             item["review_status"] = archive.review_status(db, item["notice_id"])
+            item["changed_documents"] = archive.changed_documents(db, item["notice_id"]) if item["review_status"] == "stale" else []
             result.append(item)
     return result
 

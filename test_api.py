@@ -156,5 +156,29 @@ class StaleReviewTest(PublicApiTest):
             self.assertEqual(archive.review_status(db, 'KEIS-10'), 'unreviewed')
 
 
+class ChangedDocumentsTest(StaleReviewTest):
+    def test_lists_only_attachments_that_changed_since_review(self):
+        self._review_kim(self.version)
+        self.assertEqual(service.api_review_notices.__name__, 'api_review_notices')
+        with archive.connect(self.path) as db:
+            self.assertEqual(archive.changed_documents(db, 'KEIS-9'), [])
+        self._change_source()
+        with archive.connect(self.path) as db:
+            changes = archive.changed_documents(db, 'KEIS-9')
+        self.assertEqual(changes, [{'name': '본문', 'change': 'changed'}])
+
+    def test_added_attachment_is_reported_as_added(self):
+        self._review_kim(self.version)
+        job = dict(notice_id='KEIS-9', source_type='KEIS', institution='기관', title='공고 9',
+                   posted_date='2026-01-01', deadline='2026-01-31', employment_type='정규직', region='서울',
+                   original_url='https://www.keis.or.kr/keis/ko/bbs/236/detail.do?pstSn=9')
+        docs = [dict(url=job['original_url'], name='본문', media_type='text/html', error=None,
+                     content=b'<p>x</p>', text='한국사능력검정시험 2급 1급'),
+                dict(url='https://x/new.pdf', name='새 별첨.pdf', media_type='application/pdf', error=None,
+                     content=b'%PDF-new', text='추가 문서')]
+        with archive.connect(self.path) as db:
+            archive.save_notice(db, job, docs)
+            self.assertIn({'name': '새 별첨.pdf', 'change': 'added'}, archive.changed_documents(db, 'KEIS-9'))
+
 if __name__ == '__main__':
     unittest.main()

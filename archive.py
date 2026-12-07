@@ -118,3 +118,26 @@ def review_status(db, notice_id):
     older = db.execute('''SELECT 1 FROM notice_reviews r JOIN notice_versions v ON v.id = r.version_id
         WHERE v.notice_id = ?''', (notice_id,)).fetchone()
     return 'stale' if older else 'unreviewed'
+
+
+def changed_documents(db, notice_id):
+    """Attachments that differ between the last reviewed version and the current one.
+    Keyed by url: unchanged = same digest, changed = digest differs, added/removed = only on one side."""
+    reviewed = db.execute('''SELECT r.version_id FROM notice_reviews r JOIN notice_versions v ON v.id = r.version_id
+        WHERE v.notice_id = ? ORDER BY r.id DESC LIMIT 1''', (notice_id,)).fetchone()
+    current = db.execute('SELECT id FROM current_versions WHERE notice_id = ?', (notice_id,)).fetchone()
+    if not reviewed or not current or reviewed['version_id'] == current['id']:
+        return []
+    old = {r['url']: (r['name'], r['digest']) for r in db.execute(
+        'SELECT url, name, digest FROM source_documents WHERE version_id = ?', (reviewed['version_id'],))}
+    new = {r['url']: (r['name'], r['digest']) for r in db.execute(
+        'SELECT url, name, digest FROM source_documents WHERE version_id = ?', (current['id'],))}
+    changes = []
+    for url in sorted(set(old) | set(new)):
+        if url not in old:
+            changes.append({'name': new[url][0], 'change': 'added'})
+        elif url not in new:
+            changes.append({'name': old[url][0], 'change': 'removed'})
+        elif old[url][1] != new[url][1]:
+            changes.append({'name': new[url][0], 'change': 'changed'})
+    return changes
