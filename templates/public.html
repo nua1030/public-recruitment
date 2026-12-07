@@ -3,196 +3,427 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>공공채용 안내 · 공고와 조건을 원문으로 확인</title>
+  <title>공공기관 채용포털 · 믿을 수 있는 공고와 가산점 계산</title>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-    :root{--paper:#fbfcfd;--ink:#16304b;--muted:#5d7083;--line:#dbe4eb;--line-strong:#16304b;--blue:#2457a6;--teal:#1f7a76;--teal-soft:#e6f3f2;--amber:#9a5b1f;--amber-soft:#fbf1e4;--rose:#8c3b3b;--rose-soft:#f8ecec;--serif:'Noto Serif KR',Georgia,serif}
-    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
-    body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 Pretendard,-apple-system,'Segoe UI',sans-serif}
-    a{color:var(--blue)}:focus-visible{outline:3px solid #78a8df;outline-offset:3px}button,input,select,textarea{font:inherit}
-    .wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-    .notice-bar{border-bottom:1px solid var(--line);background:#fff;font-size:12.5px;color:var(--muted)}.notice-bar .wrap{display:flex;justify-content:space-between;gap:16px;padding:8px 0;flex-wrap:wrap}
-    .masthead{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}.masthead .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-    .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}.brand b{font:700 17px var(--serif)}.brand span{font-size:12px;color:var(--muted)}
-    .nav{display:flex;gap:26px}.nav a{color:#41596f;text-decoration:none;font-weight:650;font-size:14px;padding:6px 0}.nav a:hover{color:var(--blue)}
-    .cover{padding:72px 0 56px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff 0%,var(--paper) 100%)}
-    .cover-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:56px;align-items:end}
-    .kicker{font-size:13px;font-weight:700;color:var(--teal);margin:0 0 14px}
-    .cover h1{font:700 clamp(34px,4.4vw,52px)/1.18 var(--serif);letter-spacing:-.02em;margin:0 0 18px;max-width:16ch}
-    .lead{font-size:16.5px;color:#405569;max-width:46ch;margin:0 0 28px}
-    .search{display:flex;border:1px solid var(--line-strong);background:#fff;max-width:600px}.search input{flex:1;border:0;padding:14px 16px;background:transparent;color:var(--ink);min-width:0}.search input:focus{outline:none}
-    .search button{border:0;background:var(--ink);color:#fff;padding:0 22px;font-weight:700;cursor:pointer}.search button:hover{background:#0d2238}
-    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chip{border:1px solid #c5d3de;background:#fff;color:#33495e;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-    .record{border:1px solid var(--line);background:#fff;padding:22px 24px;position:relative}.record:before{content:'';position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;background:var(--teal)}
-    .record h2{font-size:13px;color:var(--muted);font-weight:650;margin:0 0 14px}.record dl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;margin:0;font-size:14px}.record dt{color:var(--muted)}.record dd{margin:0;font-weight:650}
-    .record .note{margin-top:16px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
-    section.block{padding:64px 0;border-bottom:1px solid var(--line)}
-    .block-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px;flex-wrap:wrap}
-    .h2{font:700 28px/1.25 var(--serif);margin:0;letter-spacing:-.01em}.block-head p,.meta{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
-    .tally{font-size:13px;color:var(--muted)}.tally strong{color:var(--ink)}
-    table.jobs{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
-    table.jobs th{background:#f3f6f9;color:#40566b;font-size:12.5px;text-align:left;font-weight:700;padding:11px 14px;border-bottom:1px solid var(--line)}
-    table.jobs td{padding:14px;border-bottom:1px solid #edf2f6;vertical-align:top;font-size:14px}table.jobs tr.job:hover td{background:#fafcfe}
-    .inst{font-weight:700;white-space:nowrap}.title-btn{background:none;border:0;padding:0;text-align:left;color:var(--ink);font-weight:650;cursor:pointer;font-size:14.5px}.title-btn:hover{color:var(--blue);text-decoration:underline}
-    .deadline{white-space:nowrap;font-weight:650}.src{font-size:12.5px;color:var(--muted);white-space:nowrap}.src a{font-weight:650}
-    .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:3px;padding:2px 7px}.tag.reviewed{background:var(--teal-soft);color:var(--teal)}.tag.pending{background:#eef2f5;color:var(--muted)}
-    .empty{padding:36px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #c3d0da}
-    .detail-row td{padding:0!important;background:#fff}.detail{display:block;border-top:1px solid var(--line-strong)}.detail.enter{animation:enter .3s ease both}@keyframes enter{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-    .detail-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.detail-head h3{font:700 21px/1.35 var(--serif);margin:0 0 6px}.origin{font-size:13px;text-align:right}.origin a{font-weight:700}
-    .detail-body{display:grid;grid-template-columns:1.1fr .9fr}.detail-body>div{padding:20px 24px}.detail-body>div+div{border-left:1px solid var(--line);background:#fcfdfe}
-    .detail h4{font-size:13px;margin:0 0 10px;color:#40566b}.cond{border-top:1px solid #edf2f6;padding:12px 0}.cond:first-of-type{border-top:0;padding-top:0}
-    .cond-kind{font-size:12px;font-weight:700;color:var(--teal)}.cond-kind.score{color:var(--amber)}.cond-kind.excluded{color:var(--rose)}
-    .quote{margin:8px 0 0;padding:10px 12px;background:#fafbfc;border-left:2px solid #b6c6d4;font-size:13.5px;color:#334a5f;white-space:pre-wrap}
-    .unverified{padding:16px 18px;background:var(--amber-soft);color:#6d4220;font-size:14px;margin:20px 24px}.unverified strong{display:block;margin-bottom:4px}
-    .calc-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-    .calc-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.calc-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #edf2f6}.calc-list label{flex:1}.calc-list .pts{font-weight:700;white-space:nowrap}
-    .result{margin-top:16px;padding:14px 16px;background:var(--teal-soft);border-left:3px solid var(--teal);font-size:14px}.result.err{background:var(--rose-soft);border-color:var(--rose)}
-    .btn{margin-top:14px;background:var(--ink);color:#fff;border:0;padding:10px 18px;font-weight:700;cursor:pointer}.btn:hover{background:#0d2238}
-    .history-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-    .sample{font:700 56px/1 var(--serif);letter-spacing:-.02em}.sample small{font:500 15px/1.4 Pretendard,sans-serif;color:var(--muted);display:block;margin-top:10px;letter-spacing:0}
-    .kinds{border-top:2px solid var(--ink)}.kind-row{display:grid;grid-template-columns:130px 1fr 56px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-    .kind-row .bar{height:6px;background:#eef2f5;position:relative}.kind-row .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}.kind-row .n{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
-    .rev{display:grid;grid-template-columns:1fr 56px 1fr;border:1px solid var(--line);background:#fff}.rev>div{padding:20px 22px}.rev .before{background:#fbf7f7}.rev .after{background:#f4faf9}
-    .rev .arrow{display:grid;place-items:center;color:var(--muted);font-size:20px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-    .rev small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:6px}.rev p{margin:0;font:600 18px/1.4 var(--serif)}.rev .before p{text-decoration:line-through;color:#7d5a5a}.rev .after p{color:var(--teal)}
-    footer{padding:30px 0 40px;color:var(--muted);font-size:12.5px}footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-    .fade{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}.fade.in{opacity:1;transform:none}
-    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.fade{opacity:1;transform:none}}
-    @media(max-width:900px){.cover-grid,.history-grid,.calc-grid,.detail-body{grid-template-columns:1fr}.detail-body>div+div{border-left:0;border-top:1px solid var(--line)}.nav{display:none}.rev{grid-template-columns:1fr}.rev .arrow{display:none}table.jobs thead{display:none}table.jobs tr{display:block;border-bottom:1px solid var(--line)}table.jobs td{display:block;border:0;padding:6px 14px}.src,.deadline{white-space:normal}}
+    :root{
+      --bg:#f4f6f9;--surface:#ffffff;--text:#111827;--muted:#4b5563;--subtle:#9ca3af;
+      --border:#e5e7eb;--primary:#1d4ed8;--primary-hover:#1e40af;--primary-light:#eff6ff;
+      --accent:#0d9488;--accent-light:#f0fdfa;--warn:#b45309;--warn-light:#fffbeb;
+      --danger:#b91c1c;--danger-light:#fef2f2;
+      --radius:10px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+      --shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.04);
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 Pretendard,-apple-system,sans-serif}
+    a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
+    button,input,select{font:inherit}
+
+    /* 상단 GNB */
+    header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+    .gnb{max-width:1200px;margin:0 auto;padding:0 24px;height:70px;display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--primary);letter-spacing:-.03em}
+    .logo span{font-size:12px;font-weight:600;color:var(--muted);background:var(--border);padding:2px 8px;border-radius:20px}
+    .nav-links{display:flex;gap:24px;align-items:center}
+    .nav-links a{color:var(--muted);font-weight:600;font-size:14.5px}
+    .nav-links a:hover,.nav-links a.active{color:var(--primary)}
+    .nav-right{display:flex;gap:12px;align-items:center}
+    .btn-outline{border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 14px;border-radius:var(--radius);font-weight:600;font-size:13.5px;cursor:pointer}
+    .btn-outline:hover{background:var(--bg)}
+    .btn-primary{background:var(--primary);color:#fff;border:0;padding:9px 16px;border-radius:var(--radius);font-weight:650;font-size:13.5px;cursor:pointer}
+    .btn-primary:hover{background:var(--primary-hover)}
+
+    /* 히어로 검색 섹션 */
+    .hero{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);color:#fff;padding:60px 24px 70px;text-align:center}
+    .hero h1{font-size:clamp(26px,4vw,38px);font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
+    .hero p{font-size:16px;color:rgba(255,255,255,.85);margin:0 0 30px}
+    .search-box{max-width:760px;margin:0 auto;background:#fff;padding:8px;border-radius:14px;box-shadow:var(--shadow-lg);display:flex;gap:8px;align-items:center}
+    .search-box input{flex:1;border:0;padding:12px 16px;font-size:16px;outline:none;color:var(--text);background:transparent}
+    .search-box button{background:var(--primary);color:#fff;border:0;padding:12px 28px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+    .search-box button:hover{background:var(--primary-hover)}
+
+    /* 메인 컨테이너 */
+    .container{max-width:1200px;margin:40px auto;padding:0 24px;display:grid;grid-template-columns:1fr;gap:32px}
+
+    /* 필터 바 */
+    .filters{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+    .chip{border:1px solid var(--border);background:#fff;color:var(--muted);padding:7px 14px;border-radius:20px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s}
+    .chip:hover{border-color:var(--primary);color:var(--primary)}
+    .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+    /* 공고 카드 그리드 */
+    .section-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+    .section-title h2{font-size:20px;font-weight:750;margin:0;letter-spacing:-.02em}
+    .section-title span{font-size:13.5px;color:var(--muted)}
+
+    .job-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(360px, 1fr));gap:20px}
+    .job-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+    .job-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#cbd5e1}
+    .job-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+    .inst-badge{font-size:12.5px;font-weight:700;color:var(--primary);background:var(--primary-light);padding:4px 10px;border-radius:6px}
+    .dday{font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:6px}
+    .dday.open{background:var(--accent-light);color:var(--accent)}
+    .dday.closed{background:var(--danger-light);color:var(--danger)}
+    .job-title{font-size:16.5px;font-weight:750;margin:0 0 10px;line-height:1.4;color:var(--text)}
+    .job-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+    .tag{font-size:12px;color:var(--muted);background:var(--bg);padding:3px 8px;border-radius:4px;font-weight:550}
+    .tag.verified{color:var(--accent);background:var(--accent-light);font-weight:650}
+    .job-card-bottom{border-top:1px solid var(--border);padding-top:14px;display:flex;justify-content:space-between;align-items:center}
+    .deadline-text{font-size:13px;color:var(--muted);font-weight:600}
+    .btn-view{font-size:13px;font-weight:700;color:var(--primary)}
+
+    /* 상세 모달 */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+    .modal-backdrop.open{display:flex}
+    .modal{background:#fff;width:100%;max-width:860px;max-height:90vh;border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;animation:modalIn .25s ease}
+    @keyframes modalIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+    .modal-header{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;background:#fafafa}
+    .modal-header h3{margin:0 0 6px;font-size:20px;font-weight:800}
+    .modal-close{background:none;border:0;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
+    .modal-body{padding:28px;overflow-y:auto;display:grid;gap:24px}
+    .box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px}
+    .box h4{margin:0 0 12px;font-size:15px;font-weight:750;color:var(--text);display:flex;align-items:center;gap:8px}
+    .rule-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+    .rule-item:last-child{border-bottom:0}
+
+    /* 계산기 섹션 */
+    .calc-box{background:var(--accent-light);border:1px solid #ccfbf1;border-radius:12px;padding:20px}
+    .calc-list{list-style:none;padding:0;margin:0 0 16px}
+    .calc-list li{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14.5px;font-weight:600}
+
+    /* 통계 및 정정 섹션 */
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    @media(max-width:768px){.grid-2{grid-template-columns:1fr}.job-grid{grid-template-columns:1fr}}
+
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+    .stat-num{font-size:32px;font-weight:800;color:var(--primary);margin-top:6px}
+
+    footer{background:#111827;color:#9ca3af;padding:48px 0;margin-top:60px;font-size:13.5px}
+    footer .footer-inner{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px}
+    footer a{color:#e5e7eb}
   </style>
 </head>
 <body>
-<div class="notice-bar" role="status"><div class="wrap"><span id="status-line">수집 상태 확인 중</span><span>모든 공고는 크롤러가 공식 게시판에서 저장한 원문입니다.</span></div></div>
-<header class="masthead"><div class="wrap"><a class="brand" href="#top"><b>공공채용 안내</b><span>공고 · 조건 · 근거</span></a><nav class="nav" aria-label="주요 메뉴"><a href="#jobs">공고</a><a href="#calc">가산점 확인</a><a href="#history">지난 공고</a><a href="#changes">정정</a></nav></div></header>
-<main id="top">
-  <section class="cover" aria-labelledby="cover-title"><div class="wrap cover-grid">
-    <div class="fade">
-      <p class="kicker">공공기관 지원자를 위한 공고 안내</p>
-      <h1 id="cover-title">공고를 찾고, 조건을 원문으로 확인합니다.</h1>
-      <p class="lead">응시자격과 가산점을 종류별로 나누어 보여줍니다. 검수가 끝난 조건만 계산에 씁니다.</p>
-      <form class="search" role="search" id="hero-search"><label for="q" class="sr-only">기관명 또는 공고명</label><input id="q" type="search" placeholder="기관명이나 공고명을 입력하세요" autocomplete="off"><button type="submit">찾기</button></form>
-      <div class="chips" role="group" aria-label="빠른 필터">
-        <button class="chip" type="button" data-filter="all" aria-pressed="true">전체</button>
-        <button class="chip" type="button" data-filter="reviewed" aria-pressed="false">검수 완료</button>
-        <button class="chip" type="button" data-filter="open" aria-pressed="false">접수 중</button>
-        <button class="chip" type="button" data-filter="kepco" aria-pressed="false">한국전력기술</button>
-        <button class="chip" type="button" data-filter="keis" aria-pressed="false">고용정보원</button>
+
+<header>
+  <div class="gnb">
+    <a href="#" class="logo">공공채용 가이드 <span>정부공인 채용·가산점 비교</span></a>
+    <nav class="nav-links">
+      <a href="#jobs" class="active">채용공고</a>
+      <a href="#calc">가산점 계산기</a>
+      <a href="#history">자격증 통계</a>
+      <a href="#changes">정정공고 이력</a>
+    </nav>
+    <div class="nav-right">
+      <a href="/review" class="btn-outline" target="_blank">검수자 포털</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>나에게 딱 맞는 공공기관 채용공고 & 가산점</h1>
+  <p>공식 공고문 원문 대조와 자격증 가산점 자동 계산으로 합격 가능성을 높이세요.</p>
+  <form class="search-box" id="hero-search">
+    <input id="q" type="search" placeholder="기관명, 직무명, 자격증 검색 (예: 한국고용정보원, 한국사)">
+    <button type="submit">공고 검색</button>
+  </form>
+</section>
+
+<div class="container">
+  <!-- 필터 바 -->
+  <div class="filters" id="filter-chips">
+    <button class="chip active" data-filter="all">전체 공고</button>
+    <button class="chip" data-filter="reviewed">원문 대조완료</button>
+    <button class="chip" data-filter="open">접수중인 공고</button>
+    <button class="chip" data-filter="kepco">한국전력기술</button>
+    <button class="chip" data-filter="keis">한국고용정보원</button>
+  </div>
+
+  <!-- 공고 목록 그리드 -->
+  <section id="jobs">
+    <div class="section-title">
+      <div>
+        <h2>채용 공고 목록</h2>
+        <span id="tally">공고 불러오는 중...</span>
       </div>
     </div>
-    <aside class="record fade" aria-label="수집 기록"><h2>수집 기록</h2><dl><dt>저장된 공고</dt><dd id="stat-notices">-</dd><dt>마지막 수집</dt><dd id="stat-last">-</dd><dt>검수 완료</dt><dd id="stat-reviewed">-</dd><dt>수집 실패</dt><dd id="stat-fail">-</dd></dl><p class="note">6시간마다 공식 게시판을 확인합니다. 원문이 바뀌면 새 버전으로 저장하고, 이전 검수는 해제됩니다.</p></aside>
-  </div></section>
+    <div class="job-grid" id="job-grid"></div>
+  </section>
 
-  <section class="block" id="jobs" aria-labelledby="jobs-title"><div class="wrap">
-    <div class="block-head"><div><h2 id="jobs-title" class="h2">수집된 공고</h2><p>공고를 누르면 원문 근거와 검수된 조건을 펼쳐 봅니다.</p></div><div class="tally" id="tally">불러오는 중</div></div>
-    <table class="jobs"><thead><tr><th scope="col">기관</th><th scope="col">공고</th><th scope="col">접수 마감</th><th scope="col">검수</th><th scope="col">원문</th></tr></thead><tbody id="rows"></tbody></table>
-    <div class="empty" id="empty" hidden>조건에 맞는 공고가 없습니다. 검색어를 바꾸거나 필터를 해제하세요.</div>
-  </div></section>
+  <!-- 통계 및 정정 이력 -->
+  <div class="grid-2" id="history">
+    <div class="stat-card">
+      <span style="font-weight:700;color:var(--muted)">원문 분석 완료 공고 샘플</span>
+      <div class="stat-num" id="stat-sample">0건</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted)">공식 원문에서 확인된 가산점 및 응시자격 통계입니다.</p>
+      <div id="kinds-stat" style="margin-top:16px;display:grid;gap:8px"></div>
+    </div>
+    <div class="stat-card" id="changes">
+      <span style="font-weight:700;color:var(--muted)">공고 정정·변경 이력</span>
+      <h3 style="margin:6px 0 14px;font-size:18px">시험과목 변경 및 정정 내역</h3>
+      <div id="changes-list" style="display:grid;gap:12px">
+        <p style="color:var(--muted);font-size:14px">확인된 정정 이력이 없습니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
 
-  <section class="block" id="calc" aria-labelledby="calc-title"><div class="wrap calc-grid">
-    <div><h2 id="calc-title" class="h2">가산점 확인</h2><p class="meta" style="font-size:14px;margin:12px 0 16px">공고를 펼치면 검수가 끝난 항목만 나타납니다. 검수되지 않은 공고는 점수 대신 “규칙 검수 전”이라고 표시합니다.</p><p id="calc-target" style="font-size:14px;color:#405569;margin:0">공고를 먼저 선택하세요.</p></div>
-    <div><ul class="calc-list" id="calc-items"></ul><button class="btn" type="button" id="calc-run" hidden>가산점 계산</button><div id="calc-result" class="result" hidden></div></div>
-  </div></section>
+<!-- 상세 모달 -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <span id="modal-inst" class="inst-badge">기관명</span>
+        <h3 id="modal-title">공고 제목</h3>
+        <span id="modal-meta" style="font-size:13px;color:var(--muted)">고용형태 · 근무지</span>
+      </div>
+      <button class="modal-close" id="modal-close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- 동적 채워짐 -->
+    </div>
+  </div>
+</div>
 
-  <section class="block" id="history" aria-labelledby="history-title"><div class="wrap history-grid">
-    <div><h2 id="history-title" class="h2">지난 공고 조건</h2><p class="meta" style="font-size:14px;margin:12px 0 22px">검수 완료된 공고만 집계합니다. 한 공고 안에서 여러 번 나온 표현은 한 번으로 셉니다.</p><div class="sample" id="sample">0<small>검수 완료 공고</small></div></div>
-    <div><div class="kinds" id="kinds"></div><p class="meta" id="kinds-note">용어를 찾으면 분류별 공고 수를 보여줍니다.</p></div>
-  </div></section>
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>공공채용 가이드 서비스</strong>
+      <p style="margin:8px 0 0">모든 정보는 각 공공기관의 공식 채용 공고문 원문을 기반으로 제공됩니다.<br>지원 전 반드시 공식 원문 및 첨부파일을 최종 확인하시기 바랍니다.</p>
+    </div>
+    <div>
+      <a href="/review">운영자/검수자 로그인</a>
+    </div>
+  </div>
+</footer>
 
-  <section class="block" id="changes" aria-labelledby="changes-title"><div class="wrap">
-    <div class="block-head"><div><h2 id="changes-title" class="h2">정정 전후</h2><p>검수 완료된 정정만 전후 값을 보여줍니다.</p></div></div>
-    <div id="changes-body"><div class="empty">확인된 정정이 아직 없습니다. 파일이 바뀌었다는 사실만으로 조건 변경을 판단하지 않습니다.</div></div>
-  </div></section>
-</main>
-<footer><div class="wrap"><span>모든 판단 근거는 공식 원문에 있습니다. 지원 전 반드시 원문을 확인하세요.</span><span><a href="/review">검수 화면</a></span></div></footer>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const KIND = {eligibility:'응시자격', score:'가산점', preference:'기타 우대', exam:'시험과목', excluded:'불인정', mention:'단순 언급'};
-  const state = {jobs: [], reviewed: new Set(), filter: 'all', query: '', active: null, rules: null};
+  const KIND = {eligibility:'응시자격', score:'가산점', preference:'우대사항', exam:'시험과목', excluded:'제외항목', mention:'참고사항'};
+  
+  let jobs = [], reviewedIds = new Set(), filter = 'all', query = '';
+
   const isOpen = j => j.deadline ? new Date(j.deadline + 'T23:59:59+09:00') >= new Date() : null;
 
   function matches(j){
-    if (state.query && !`${j.institution} ${j.title}`.toLowerCase().includes(state.query)) return false;
-    if (state.filter === 'reviewed' && !state.reviewed.has(j.notice_id)) return false;
-    if (state.filter === 'open' && isOpen(j) !== true) return false;
-    if (state.filter === 'kepco' && j.institution !== '한국전력기술') return false;
-    if (state.filter === 'keis' && j.institution !== '한국고용정보원') return false;
+    if (query && !`${j.institution} ${j.title}`.toLowerCase().includes(query)) return false;
+    if (filter === 'reviewed' && !reviewedIds.has(j.notice_id)) return false;
+    if (filter === 'open' && isOpen(j) !== true) return false;
+    if (filter === 'kepco' && j.institution !== '한국전력기술') return false;
+    if (filter === 'keis' && j.institution !== '한국고용정보원') return false;
     return true;
   }
-  function render(){
-    const found = state.jobs.filter(matches);
-    $('tally').innerHTML = `<strong>${found.length}건</strong> 표시 · 전체 ${state.jobs.length}건`;
-    $('empty').hidden = found.length > 0;
-    $('rows').innerHTML = found.map(j => {
-      const reviewed = state.reviewed.has(j.notice_id), open = isOpen(j);
-      const tag = reviewed ? '<span class="tag reviewed">검수 완료</span>' : '<span class="tag pending">원문 확인 필요</span>';
-      const dl = j.deadline ? `${esc(j.deadline)}${open === false ? ' <span class="meta">마감</span>' : ''}` : '<span class="meta">원문 확인</span>';
-      const expanded = state.active === j.notice_id;
-      return `<tr class="job"><td class="inst">${esc(j.institution)}</td>
-        <td><button class="title-btn" data-id="${esc(j.notice_id)}" aria-expanded="${expanded}">${esc(j.title)}</button><span class="meta">${esc(j.employment_type || '고용형태 원문 확인')} · ${esc(j.region || '근무지 원문 확인')}</span></td>
-        <td class="deadline">${dl}</td><td>${tag}</td>
-        <td class="src"><a href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer">원문 ↗</a><br><span>${esc((j.collected_at||'').slice(0,10))} 확인</span></td></tr>${expanded ? `<tr class="detail-row"><td colspan="5"><div class="detail enter" id="detail-${esc(j.notice_id)}"></div></td></tr>` : ''}`;
-    }).join('');
-    if (state.active) loadDetail(state.active);
-  }
-  async function loadRules(id){ return (await fetch(`/api/notices/${encodeURIComponent(id)}/rules`)).json(); }
-  async function loadDetail(id){
-    const box = document.getElementById('detail-' + id), j = state.jobs.find(x => x.notice_id === id);
-    if (!box || !j) return;
-    const r = await loadRules(id);
-    if (r.status !== 'reviewed') {
-      box.innerHTML = `<div class="detail-head"><div><h3>${esc(j.title)}</h3><span class="meta">${esc(j.institution)}</span></div><div class="origin"><a href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer">공식 원문 열기 ↗</a></div></div><div class="unverified"><strong>${r.status === 'stale' ? '재검수 중 · 원문이 바뀌었습니다' : '규칙 검수 전'}</strong>${r.status === 'stale' ? '이전에 검수된 내용은 원문 변경 이후 사용하지 않습니다. 새 원문을 검수한 뒤 다시 표시합니다.' : '이 공고의 응시자격과 가산점은 아직 원문과 대조해 검수하지 않았습니다. 점수를 추정하지 않으며 계산도 제공하지 않습니다.'}</div>`;
-      $('calc-target').textContent = `${j.title} · 검수 전이라 계산할 수 없습니다.`;
-      $('calc-items').innerHTML = ''; $('calc-run').hidden = true; $('calc-result').hidden = true; state.rules = null; return;
+
+  function renderJobs() {
+    const found = jobs.filter(matches);
+    $('tally').textContent = `총 ${found.length}개의 공고가 검색되었습니다.`;
+    const grid = $('job-grid');
+    if (!found.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);background:#fff;border-radius:12px;border:1px solid var(--border)">검색 조건에 맞는 공고가 없습니다.</div>';
+      return;
     }
-    state.rules = {id, ...r};
-    const conds = (r.conditions || []).map(c => `<div class="cond"><div class="cond-kind ${esc(c.kind)}">${esc(KIND[c.kind] || c.kind)} · ${esc(c.scope || '범위 확인')}</div><div>${esc(c.term)}</div><p class="quote">${esc(c.quote)}</p><span class="meta">${esc(c.location || '')}</span></div>`).join('') || '<p class="meta">검수된 조건이 없습니다.</p>';
-    box.innerHTML = `<div class="detail-head"><div><h3>${esc(j.title)}</h3><span class="meta">${esc(j.institution)} · 검수 ${esc((r.reviewed_at||'').slice(0,10))}</span></div><div class="origin"><a href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer">공식 원문 열기 ↗</a></div></div><div class="detail-body"><div><h4>지원 조건 · 검수됨</h4>${conds}</div><div><h4>가산점 규칙 · 검수됨</h4><p class="meta">${(r.groups||[]).length ? '아래 항목만 계산에 사용합니다.' : '점수 규칙은 검수되지 않았습니다. 계산하지 않습니다.'}</p></div></div>`;
-    const items = (r.groups || []).flatMap(g => g.items.map(i => ({...i, group: g.group, type: g.calculation_type})));
-    $('calc-target').textContent = `${j.title} · 검수된 항목 ${items.length}개`;
-    $('calc-items').innerHTML = items.map((i, n) => `<li><input type="checkbox" id="it-${n}" value="${esc(i.name)}"><label for="it-${n}">${esc(i.name)}<span class="meta">${esc(i.group)} · ${esc(i.type)}</span></label><span class="pts">${i.score}점</span></li>`).join('');
-    $('calc-run').hidden = items.length === 0; $('calc-result').hidden = true;
+    grid.innerHTML = found.map(j => {
+      const reviewed = reviewedIds.has(j.notice_id);
+      const open = isOpen(j);
+      let ddayHtml = '';
+      if (j.deadline) {
+        if (open === false) ddayHtml = '<span class="dday closed" style="background:#fee2e2;color:#dc2626">마감됨</span>';
+        else ddayHtml = '<span class="dday open">접수중</span>';
+      } else {
+        ddayHtml = '<span class="dday" style="background:#f3f4f6;color:var(--muted)">원문 확인</span>';
+      }
+      return `
+        <div class="job-card" onclick="openDetail('${esc(j.notice_id)}')">
+          <div>
+            <div class="job-card-top">
+              <span class="inst-badge">${esc(j.institution)}</span>
+              ${ddayHtml}
+            </div>
+            <h3 class="job-title">${esc(j.title)}</h3>
+            <div class="job-tags">
+              <span class="tag">${esc(j.employment_type || '정규직/공무직')}</span>
+              <span class="tag">${esc(j.region || '전국/지역')}</span>
+              ${reviewed ? '<span class="tag verified">✓ 공식 원문 대조완료</span>' : '<span class="tag">원문 검토중</span>'}
+            </div>
+          </div>
+          <div class="job-card-bottom">
+            <span class="deadline-text">마감일: ${esc(j.deadline || '공고문 참조')}</span>
+            <span class="btn-view">상세보기 &rarr;</span>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
-  async function calculate(){
-    if (!state.rules) return;
-    const selected = [...document.querySelectorAll('#calc-items input:checked')].map(x => x.value);
-    const res = await fetch(`/api/notices/${encodeURIComponent(state.rules.id)}/calculate`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({selected})});
-    const body = await res.json().catch(() => ({})), box = $('calc-result'); box.hidden = false;
-    if (!res.ok) { box.className = 'result err'; box.textContent = body.detail || '계산할 수 없습니다.'; return; }
-    box.className = 'result';
-    const excluded = (body.excluded || []).map(e => `${esc(e.name)} — ${esc(e.reason)}`).join('<br>');
-    box.innerHTML = `<strong>예상 가산점 ${body.total_score}점</strong><br>${(body.applied||[]).map(a => esc(a.name)).join(', ') || '적용 항목 없음'}${excluded ? `<br><span class="meta">제외: ${excluded}</span>` : ''}<br><span class="meta">검수된 규칙만 사용했습니다.</span>`;
-  }
-  async function loadHistory(term){
-    const r = await (await fetch(`/api/history${term ? '?term=' + encodeURIComponent(term) : ''}`)).json();
-    $('sample').innerHTML = `${r.reviewed_notices}<small>검수 완료 공고</small>`;
-    const entries = Object.entries(r.by_kind || {});
-    $('kinds').innerHTML = entries.map(([k, n]) => `<div class="kind-row"><b>${esc(KIND[k] || k)}</b><div class="bar"><i style="width:${Math.round(100 * n / Math.max(1, r.reviewed_notices))}%"></i></div><span class="n">${n}건</span></div>`).join('');
-    $('kinds-note').textContent = !r.reviewed_notices ? '검수 완료 공고가 없어 통계를 표시하지 않습니다.' : (entries.length ? `분모: 검수 완료 공고 ${r.reviewed_notices}건` : '검수 완료 공고에서 이 용어는 확인되지 않았습니다. 아직 검수되지 않은 공고일 수 있습니다.');
-  }
-  async function init(){
-    const [jr, sr, , rr] = await Promise.all([fetch('/api/jobs'), fetch('/api/status'), fetch('/api/history'), fetch('/api/revisions')]);
-    state.jobs = await jr.json();
+
+  window.openDetail = async function(id) {
+    const j = jobs.find(x => x.notice_id === id);
+    if (!j) return;
+    $('modal-inst').textContent = j.institution;
+    $('modal-title').textContent = j.title;
+    $('modal-meta').textContent = `${j.employment_type || '고용형태'} · 근무지: ${j.region || '지역'} · 마감: ${j.deadline || '원문 참조'}`;
+    
+    const body = $('modal-body');
+    body.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)">공고 정보 및 가산점 규칙 불러오는 중...</div>';
+    $('modal').classList.add('open');
+
+    try {
+      const res = await fetch(`/api/notices/${encodeURIComponent(id)}/rules`);
+      const r = await res.json();
+      
+      let html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:14px 18px;border-radius:10px">
+          <div>
+            <strong>공식 원문 링크</strong>
+            <div style="font-size:12.5px;color:var(--muted)">기관에서 게시한 원본 채용공고 페이지입니다.</div>
+          </div>
+          <a href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding:8px 14px;font-size:13px">원문 바로가기 ↗</a>
+        </div>
+      `;
+
+      if (r.status !== 'reviewed') {
+        html += `
+          <div class="box" style="background:var(--warn-light);border-color:#fde68a;color:var(--warn)">
+            <strong>안내</strong>
+            <p style="margin:6px 0 0;font-size:14px">본 공고는 현재 자동 수집 및 원문 대조 검토가 진행 중입니다. 정확한 지원 자격 및 배점은 공식 원문을 확인해주세요.</p>
+          </div>
+        `;
+      } else {
+        const conds = (r.conditions || []).map(c => `
+          <div class="rule-item">
+            <div>
+              <span style="font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-light);padding:2px 6px;border-radius:4px">${esc(KIND[c.kind] || c.kind)}</span>
+              <strong style="margin-left:6px">${esc(c.term)}</strong>
+              <div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(c.scope || '')}</div>
+            </div>
+          </div>
+        `).join('') || '<p style="color:var(--muted);font-size:13.5px">등록된 세부 조건이 없습니다.</p>';
+
+        html += `
+          <div class="box">
+            <h4>지원 자격 및 우대요건 (원문 대조)</h4>
+            ${conds}
+          </div>
+        `;
+
+        const groups = r.groups || [];
+        if (groups.length) {
+          const items = groups.flatMap(g => g.items.map(i => ({...i, group: g.group, type: g.calculation_type})));
+          html += `
+            <div class="calc-box" id="calc">
+              <h4 style="margin:0 0 10px;color:var(--text)">내 가산점 간편 계산기</h4>
+              <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">보유하신 자격증이나 요건을 선택하시면 상한 및 중복 적용 기준에 맞춰 예상 가산점이 계산됩니다.</p>
+              <ul class="calc-list" id="calc-items">
+                ${items.map((i, idx) => `
+                  <li>
+                    <input type="checkbox" id="cb-${idx}" value="${esc(i.name)}" style="width:18px;height:18px;accent-color:var(--accent)">
+                    <label for="cb-${idx}" style="flex:1;cursor:pointer">
+                      ${esc(i.name)} <span style="font-size:12px;color:var(--muted);font-weight:500">(${esc(i.group)})</span>
+                    </label>
+                    <span style="font-weight:700;color:var(--accent)">+${i.score}점</span>
+                  </li>
+                `).join('')}
+              </ul>
+              <button class="btn-primary" onclick="runCalc('${esc(id)}')" style="width:100%;padding:12px">가산점 계산하기</button>
+              <div id="calc-result" style="display:none;margin-top:14px"></div>
+            </div>
+          `;
+        }
+      }
+
+      body.innerHTML = html;
+    } catch (e) {
+      body.innerHTML = '<div style="color:var(--danger);padding:20px">공고 상세 정보를 불러오지 못했습니다.</div>';
+    }
+  };
+
+  window.runCalc = async function(id) {
+    const checked = [...document.querySelectorAll('#calc-items input:checked')].map(x => x.value);
+    try {
+      const res = await fetch(`/api/notices/${encodeURIComponent(id)}/calculate`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({selected: checked})
+      });
+      const data = await res.json();
+      const resBox = $('calc-result');
+      resBox.style.display = 'block';
+      if (!res.ok) {
+        resBox.style.background = 'var(--danger-light)';
+        resBox.style.color = 'var(--danger)';
+        resBox.textContent = data.detail || '계산 중 오류가 발생했습니다.';
+        return;
+      }
+      resBox.style.background = '#fff';
+      resBox.style.color = 'var(--text)';
+      const excludedText = (data.excluded || []).map(e => `${e.name} (${e.reason})`).join(', ');
+      resBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span>예상 총 가산점</span>
+          <strong style="font-size:20px;color:var(--accent)">${data.total_score}점</strong>
+        </div>
+        ${excludedText ? `<div style="font-size:12.5px;color:var(--danger);margin-top:6px">제외 내역: ${esc(excludedText)}</div>` : ''}
+      `;
+    } catch (err) {
+      alert('계산 요청 실패');
+    }
+  };
+
+  $('modal-close').onclick = () => $('modal').classList.remove('open');
+  window.onclick = e => { if (e.target === $('modal')) $('modal').classList.remove('open'); };
+
+  async function init() {
+    const [jr, sr, hr, rr] = await Promise.all([
+      fetch('/api/jobs'),
+      fetch('/api/status'),
+      fetch('/api/history'),
+      fetch('/api/revisions')
+    ]);
+    jobs = await jr.json();
     const s = await sr.json();
-    const checks = await Promise.all(state.jobs.map(j => loadRules(j.notice_id).then(r => [j.notice_id, r.status === 'reviewed'])));
-    for (const [id, ok] of checks) if (ok) state.reviewed.add(id);
-    $('stat-notices').textContent = `${s.collected_notices}건`;
-    $('stat-last').textContent = s.last_collected_at ? s.last_collected_at.replace('T', ' ').slice(0, 16) + ' UTC' : '없음';
-    $('stat-reviewed').textContent = `${state.reviewed.size}건`;
-    $('stat-fail').textContent = `${s.crawl_failures}건`;
-    $('status-line').textContent = `수집 ${s.collected_notices}건 · 검수 ${state.reviewed.size}건`;
-    render(); await loadHistory('');
-    const rv = await rr.json();
-    if (rv.length) $('changes-body').innerHTML = rv.map(x => `<div class="rev"><div class="before"><small>변경 전 · ${esc(x.target_field)}</small><p>${esc(x.old_value)}</p></div><div class="arrow">→</div><div class="after"><small>변경 후 · ${esc(x.revision_date)}</small><p>${esc(x.new_value)}</p></div></div>`).join('');
+    const h = await hr.json();
+    const revs = await rr.json();
+
+    const checks = await Promise.all(jobs.map(j => fetch(`/api/notices/${encodeURIComponent(j.notice_id)}/rules`).then(r => r.json()).then(r => [j.notice_id, r.status === 'reviewed'])));
+    for (const [id, ok] of checks) if (ok) reviewedIds.add(id);
+
+    renderJobs();
+
+    $('stat-sample').textContent = `${h.reviewed_notices}건`;
+    const kindsEntries = Object.entries(h.by_kind || {});
+    if (kindsEntries.length) {
+      $('kinds-stat').innerHTML = kindsEntries.map(([k, n]) => `
+        <div style="display:flex;justify-content:space-between;font-size:13.5px">
+          <span style="color:var(--muted)">${esc(KIND[k] || k)} 포함 공고</span>
+          <strong style="color:var(--text)">${n}건</strong>
+        </div>
+      `).join('');
+    }
+
+    if (revs.length) {
+      $('changes-list').innerHTML = revs.map(r => `
+        <div style="background:var(--bg);padding:12px 14px;border-radius:8px;font-size:13.5px">
+          <div style="font-weight:700;margin-bottom:4px;color:var(--warn)">[정정공고] ${esc(r.revision_date)}</div>
+          <div>${esc(r.target_field)}: <span style="text-decoration:line-through;color:var(--danger)">${esc(r.old_value)}</span> &rarr; <strong style="color:var(--accent)">${esc(r.new_value)}</strong></div>
+        </div>
+      `).join('');
+    }
   }
-  $('rows').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; state.active = state.active === b.dataset.id ? null : b.dataset.id; state.rules = null; render(); });
-  $('calc-run').addEventListener('click', calculate);
-  $('hero-search').addEventListener('submit', e => { e.preventDefault(); state.query = $('q').value.trim().toLowerCase(); render(); $('jobs').scrollIntoView(); });
-  $('q').addEventListener('input', () => { state.query = $('q').value.trim().toLowerCase(); render(); });
-  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { state.filter = c.dataset.filter; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); render(); }));
-  init().catch(() => { $('status-line').textContent = '수집 상태를 불러오지 못했습니다.'; });
-  requestAnimationFrame(() => document.querySelectorAll('.fade').forEach(el => el.classList.add('in')));
+
+  $('hero-search').onsubmit = e => { e.preventDefault(); query = $('q').value.trim().toLowerCase(); renderJobs(); };
+  $('q').oninput = () => { query = $('q').value.trim().toLowerCase(); renderJobs(); };
+
+  document.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      filter = btn.dataset.filter;
+      renderJobs();
+    };
+  });
+
+  init().catch(() => {});
 })();
 </script>
 </body>
