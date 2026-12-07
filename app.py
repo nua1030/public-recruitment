@@ -217,3 +217,19 @@ def api_status():
     return {"collected_notices": counts, "last_collected_at": last, "crawl_failures": failures}
 
 
+@app.get("/api/notices/{notice_id}/detail")
+def api_notice_detail(notice_id: str):
+    with archive.connect(DB_PATH) as db:
+        notice = db.execute("SELECT * FROM notices WHERE notice_id=?", (notice_id,)).fetchone()
+        if not notice:
+            raise HTTPException(status_code=404, detail="공고를 찾을 수 없습니다.")
+        version = db.execute("SELECT id, collected_at FROM current_versions WHERE notice_id=?", (notice_id,)).fetchone()
+        docs = []
+        if version:
+            docs = db.execute("SELECT id, name, media_type, extracted_text FROM source_documents WHERE version_id=?", (version["id"],)).fetchall()
+        rules = public_rules(notice_id)
+    return {
+        "notice": dict(notice),
+        "rules": rules,
+        "documents": [dict(d) for d in docs]
+    }
