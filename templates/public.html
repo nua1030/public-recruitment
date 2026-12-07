@@ -3,115 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>공공기관 채용포털 · 믿을 수 있는 공고와 가산점 계산</title>
+  <title>공공일자리넷 · 공공기관 채용 및 가산점 비교 포털</title>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
     :root{
-      --bg:#f4f6f9;--surface:#ffffff;--text:#111827;--muted:#4b5563;--subtle:#9ca3af;
-      --border:#e5e7eb;--primary:#1d4ed8;--primary-hover:#1e40af;--primary-light:#eff6ff;
-      --accent:#0d9488;--accent-light:#f0fdfa;--warn:#b45309;--warn-light:#fffbeb;
-      --danger:#b91c1c;--danger-light:#fef2f2;
-      --radius:10px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
-      --shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.04);
+      --bg:#f8fafc;--surface:#ffffff;--text:#0f172a;--muted:#64748b;--subtle:#94a3b8;
+      --border:#e2e8f0;--primary:#2563eb;--primary-dark:#1d4ed8;--primary-light:#eff6ff;
+      --accent:#0d9488;--accent-light:#f0fdfa;--warn:#d97706;--warn-light:#fffbeb;
+      --danger:#dc2626;--danger-light:#fef2f2;
+      --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+      --shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.07);
+      --shadow-lg:0 20px 25px -5px rgba(0,0,0,.08),0 8px 10px -6px rgba(0,0,0,.04);
     }
     *{box-sizing:border-box}html{scroll-behavior:smooth}
-    body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 Pretendard,-apple-system,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 Pretendard,-apple-system,sans-serif}
     a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
     button,input,select{font:inherit}
 
-    /* 상단 GNB */
-    header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-    .gnb{max-width:1200px;margin:0 auto;padding:0 24px;height:70px;display:flex;align-items:center;justify-content:space-between}
-    .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--primary);letter-spacing:-.03em}
-    .logo span{font-size:12px;font-weight:600;color:var(--muted);background:var(--border);padding:2px 8px;border-radius:20px}
-    .nav-links{display:flex;gap:24px;align-items:center}
-    .nav-links a{color:var(--muted);font-weight:600;font-size:14.5px}
+    /* 상단 GNB (사람인/잡코리아 벤치마킹) */
+    header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+    .gnb{max-width:1240px;margin:0 auto;padding:0 24px;height:72px;display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:22px;color:var(--primary);letter-spacing:-.03em;cursor:pointer}
+    .logo span{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-light);padding:2px 8px;border-radius:20px}
+    .nav-links{display:flex;gap:28px;align-items:center}
+    .nav-links a{color:var(--muted);font-weight:650;font-size:14.5px;transition:color .15s}
     .nav-links a:hover,.nav-links a.active{color:var(--primary)}
-    .nav-right{display:flex;gap:12px;align-items:center}
-    .btn-outline{border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 14px;border-radius:var(--radius);font-weight:600;font-size:13.5px;cursor:pointer}
-    .btn-outline:hover{background:var(--bg)}
-    .btn-primary{background:var(--primary);color:#fff;border:0;padding:9px 16px;border-radius:var(--radius);font-weight:650;font-size:13.5px;cursor:pointer}
-    .btn-primary:hover{background:var(--primary-hover)}
+    .nav-right{display:flex;gap:10px;align-items:center}
+    .btn-outline{border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 16px;border-radius:var(--radius);font-weight:650;font-size:13.5px;cursor:pointer;transition:all .15s}
+    .btn-outline:hover{background:var(--bg);border-color:var(--subtle)}
+    .btn-primary{background:var(--primary);color:#fff;border:0;padding:9px 18px;border-radius:var(--radius);font-weight:700;font-size:13.5px;cursor:pointer;transition:background .15s}
+    .btn-primary:hover{background:var(--primary-dark)}
 
     /* 히어로 검색 섹션 */
-    .hero{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);color:#fff;padding:60px 24px 70px;text-align:center}
-    .hero h1{font-size:clamp(26px,4vw,38px);font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
-    .hero p{font-size:16px;color:rgba(255,255,255,.85);margin:0 0 30px}
-    .search-box{max-width:760px;margin:0 auto;background:#fff;padding:8px;border-radius:14px;box-shadow:var(--shadow-lg);display:flex;gap:8px;align-items:center}
-    .search-box input{flex:1;border:0;padding:12px 16px;font-size:16px;outline:none;color:var(--text);background:transparent}
+    .hero{background:#1e3a8a;color:#fff;padding:54px 24px 64px;text-align:center}
+    .hero h1{font-size:clamp(28px,4vw,36px);font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
+    .hero p{font-size:16px;color:rgba(255,255,255,.82);margin:0 0 28px}
+    .search-box{max-width:780px;margin:0 auto;background:#fff;padding:8px;border-radius:16px;box-shadow:var(--shadow-lg);display:flex;gap:8px;align-items:center}
+    .search-box input{flex:1;border:0;padding:12px 18px;font-size:15.5px;outline:none;color:var(--text);background:transparent}
+    .search-box select{border:0;background:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);outline:none;cursor:pointer}
     .search-box button{background:var(--primary);color:#fff;border:0;padding:12px 28px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
-    .search-box button:hover{background:var(--primary-hover)}
+    .search-box button:hover{background:var(--primary-dark)}
 
-    /* 메인 컨테이너 */
-    .container{max-width:1200px;margin:40px auto;padding:0 24px;display:grid;grid-template-columns:1fr;gap:32px}
+    /* 메인 레이아웃 */
+    .container{max-width:1240px;margin:36px auto;padding:0 24px;display:grid;grid-template-columns:260px 1fr;gap:28px}
+    @media(max-width:960px){.container{grid-template-columns:1fr}}
 
-    /* 필터 바 */
-    .filters{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
-    .chip{border:1px solid var(--border);background:#fff;color:var(--muted);padding:7px 14px;border-radius:20px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s}
-    .chip:hover{border-color:var(--primary);color:var(--primary)}
-    .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+    /* 사이드바 필터 (잡코리아 스타일 다중 조건) */
+    .sidebar{display:flex;flex-direction:column;gap:20px}
+    .filter-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .filter-group h3{font-size:15px;font-weight:750;margin:0 0 14px;color:var(--text);display:flex;justify-content:space-between;align-items:center}
+    .filter-list{display:flex;flex-direction:column;gap:8px}
+    .filter-item{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer;font-weight:550}
+    .filter-item input{accent-color:var(--primary);width:16px;height:16px;cursor:pointer}
+    .filter-item:hover{color:var(--text)}
 
-    /* 공고 카드 그리드 */
-    .section-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
-    .section-title h2{font-size:20px;font-weight:750;margin:0;letter-spacing:-.02em}
-    .section-title span{font-size:13.5px;color:var(--muted)}
+    /* 공고 영역 */
+    .content-main{display:flex;flex-direction:column;gap:20px}
+    .content-header{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow)}
+    .tally{font-size:14px;font-weight:650;color:var(--muted)}
+    .tally strong{color:var(--text)}
+    .sort-select{border:1px solid var(--border);background:#fff;padding:6px 12px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted);outline:none;cursor:pointer}
 
-    .job-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(360px, 1fr));gap:20px}
-    .job-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;position:relative;display:flex;flex-direction:column;justify-content:space-between}
-    .job-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#cbd5e1}
-    .job-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
-    .inst-badge{font-size:12.5px;font-weight:700;color:var(--primary);background:var(--primary-light);padding:4px 10px;border-radius:6px}
-    .dday{font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:6px}
-    .dday.open{background:var(--accent-light);color:var(--accent)}
-    .dday.closed{background:var(--danger-light);color:var(--danger)}
-    .job-title{font-size:16.5px;font-weight:750;margin:0 0 10px;line-height:1.4;color:var(--text)}
-    .job-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-    .tag{font-size:12px;color:var(--muted);background:var(--bg);padding:3px 8px;border-radius:4px;font-weight:550}
+    /* 공고 카드 (사람인/원티드 감성 정돈된 리스트) */
+    .job-list{display:flex;flex-direction:column;gap:14px}
+    .job-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+    .job-row:hover{border-color:var(--primary);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+    .job-main-info{display:flex;flex-direction:column;gap:6px}
+    .job-meta-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .inst-name{font-size:13.5px;font-weight:700;color:var(--primary)}
+    .badge-dday{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px}
+    .badge-dday.open{background:var(--accent-light);color:var(--accent)}
+    .badge-dday.closed{background:var(--danger-light);color:var(--danger)}
+    .job-row-title{font-size:17px;font-weight:750;color:var(--text);line-height:1.35;margin:2px 0}
+    .job-sub-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+    .tag{font-size:12.5px;color:var(--muted);background:var(--bg);padding:3px 8px;border-radius:6px;font-weight:550}
     .tag.verified{color:var(--accent);background:var(--accent-light);font-weight:650}
-    .job-card-bottom{border-top:1px solid var(--border);padding-top:14px;display:flex;justify-content:space-between;align-items:center}
-    .deadline-text{font-size:13px;color:var(--muted);font-weight:600}
-    .btn-view{font-size:13px;font-weight:700;color:var(--primary)}
+    .job-row-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:140px}
+    .deadline-date{font-size:13px;color:var(--muted);font-weight:600}
+    .btn-detail-view{background:var(--primary-light);color:var(--primary);border:0;padding:7px 14px;border-radius:8px;font-weight:700;font-size:13px}
 
-    /* 상세 모달 */
-    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
-    .modal-backdrop.open{display:flex}
-    .modal{background:#fff;width:100%;max-width:860px;max-height:90vh;border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;animation:modalIn .25s ease}
-    @keyframes modalIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-    .modal-header{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;background:#fafafa}
-    .modal-header h3{margin:0 0 6px;font-size:20px;font-weight:800}
-    .modal-close{background:none;border:0;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
-    .modal-body{padding:28px;overflow-y:auto;display:grid;gap:24px}
-    .box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px}
-    .box h4{margin:0 0 12px;font-size:15px;font-weight:750;color:var(--text);display:flex;align-items:center;gap:8px}
-    .rule-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
-    .rule-item:last-child{border-bottom:0}
+    /* 공고 상세 페이지 (자체 재구성 뷰) */
+    .detail-view{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:36px;box-shadow:var(--shadow-md)}
+    .detail-view.active{display:block}
+    .detail-top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+    .back-btn{background:none;border:0;font-weight:700;color:var(--muted);cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px}
+    .back-btn:hover{color:var(--text)}
 
-    /* 계산기 섹션 */
-    .calc-box{background:var(--accent-light);border:1px solid #ccfbf1;border-radius:12px;padding:20px}
-    .calc-list{list-style:none;padding:0;margin:0 0 16px}
-    .calc-list li{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14.5px;font-weight:600}
+    .detail-grid{display:grid;grid-template-columns:1fr 340px;gap:32px}
+    @media(max-width:960px){.detail-grid{grid-template-columns:1fr}}
 
-    /* 통계 및 정정 섹션 */
-    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-    @media(max-width:768px){.grid-2{grid-template-columns:1fr}.job-grid{grid-template-columns:1fr}}
+    .detail-content{display:flex;flex-direction:column;gap:24px}
+    .detail-section{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:22px}
+    .detail-section h3{font-size:16px;font-weight:750;margin:0 0 14px;color:var(--text);display:flex;align-items:center;gap:8px}
 
-    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-    .stat-num{font-size:32px;font-weight:800;color:var(--primary);margin-top:6px}
+    /* 우측 사이드바 (지원 및 요약 박스) */
+    .sidebar-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--shadow-md);position:sticky;top:96px;display:flex;flex-direction:column;gap:16px}
+    .sidebar-card h4{margin:0;font-size:16px;font-weight:750}
 
-    footer{background:#111827;color:#9ca3af;padding:48px 0;margin-top:60px;font-size:13.5px}
-    footer .footer-inner{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px}
-    footer a{color:#e5e7eb}
+    /* 가산점 계산기 임베드 (상세 페이지 내부) */
+    .calculator-box{background:var(--accent-light);border:1px solid #ccfbf1;border-radius:12px;padding:20px}
+    .calc-list{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:10px}
+    .calc-list li{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+
+    /* 하단 통계 및 정정 섹션 */
+    .bottom-section{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+    @media(max-width:768px){.bottom-section{grid-template-columns:1fr}}
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+
+    footer{background:#0f172a;color:#94a3b8;padding:48px 0;margin-top:60px;font-size:13.5px}
+    footer .footer-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px}
+    footer a{color:#f8fafc}
   </style>
 </head>
 <body>
 
 <header>
   <div class="gnb">
-    <a href="#" class="logo">공공채용 가이드 <span>정부공인 채용·가산점 비교</span></a>
+    <a href="#" class="logo" onclick="goList(event)">공공일자리넷 <span>정부공인 채용·가산점 비교</span></a>
     <nav class="nav-links">
-      <a href="#jobs" class="active">채용공고</a>
-      <a href="#calc">가산점 계산기</a>
-      <a href="#history">자격증 통계</a>
+      <a href="#" onclick="goList(event)" class="active">채용공고</a>
+      <a href="#bottomSection">자격증 통계</a>
       <a href="#changes">정정공고 이력</a>
     </nav>
     <div class="nav-right">
@@ -120,45 +131,101 @@
   </div>
 </header>
 
-<section class="hero">
-  <h1>나에게 딱 맞는 공공기관 채용공고 & 가산점</h1>
-  <p>공식 공고문 원문 대조와 자격증 가산점 자동 계산으로 합격 가능성을 높이세요.</p>
+<section class="hero" id="hero-sec">
+  <h1>국내 모든 공공기관 채용공고, 원문 대조로 완벽하게</h1>
+  <p>응시 자격부터 자격증 가산점 계산까지 우리 플랫폼에서 직접 검증하고 지원하세요.</p>
   <form class="search-box" id="hero-search">
-    <input id="q" type="search" placeholder="기관명, 직무명, 자격증 검색 (예: 한국고용정보원, 한국사)">
-    <button type="submit">공고 검색</button>
+    <input id="q" type="search" placeholder="기관명, 직무명, 자격증 검색 (예: 한국전력기술, 한국사)">
+    <select id="region-select">
+      <option value="">전체 지역</option>
+      <option value="서울">서울</option>
+      <option value="대전">대전</option>
+      <option value="부산">부산</option>
+      <option value="세종">세종</option>
+      <option value="기타">기타/전국</option>
+    </select>
+    <button type="submit">검색</button>
   </form>
 </section>
 
-<div class="container">
-  <!-- 필터 바 -->
-  <div class="filters" id="filter-chips">
-    <button class="chip active" data-filter="all">전체 공고</button>
-    <button class="chip" data-filter="reviewed">원문 대조완료</button>
-    <button class="chip" data-filter="open">접수중인 공고</button>
-    <button class="chip" data-filter="kepco">한국전력기술</button>
-    <button class="chip" data-filter="keis">한국고용정보원</button>
-  </div>
-
-  <!-- 공고 목록 그리드 -->
-  <section id="jobs">
-    <div class="section-title">
-      <div>
-        <h2>채용 공고 목록</h2>
-        <span id="tally">공고 불러오는 중...</span>
+<div class="container" id="main-container">
+  <!-- 목록 뷰 사이드바 (지역/기관 다중 필터) -->
+  <aside class="sidebar" id="listViewSidebar">
+    <div class="filter-group">
+      <h3>모집 기관</h3>
+      <div class="filter-list" id="inst-filters">
+        <label class="filter-item"><input type="checkbox" name="inst" value="all" checked> 전체 기관</label>
+        <label class="filter-item"><input type="checkbox" name="inst" value="한국고용정보원"> 한국고용정보원</label>
+        <label class="filter-item"><input type="checkbox" name="inst" value="한국전력기술"> 한국전력기술</label>
+        <label class="filter-item"><input type="checkbox" name="inst" value="대전교통공사"> 대전교통공사</label>
       </div>
     </div>
-    <div class="job-grid" id="job-grid"></div>
-  </section>
+    <div class="filter-group">
+      <h3>근무 지역</h3>
+      <div class="filter-list" id="region-filters">
+        <label class="filter-item"><input type="checkbox" name="reg" value="all" checked> 전체 지역</label>
+        <label class="filter-item"><input type="checkbox" name="reg" value="서울"> 서울</label>
+        <label class="filter-item"><input type="checkbox" name="reg" value="대전"> 대전</label>
+        <label class="filter-item"><input type="checkbox" name="reg" value="본사"> 본사/기타</label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <h3>검증 상태</h3>
+      <div class="filter-list">
+        <label class="filter-item"><input type="checkbox" id="chk-reviewed"> 원문 대조완료 공고만</label>
+        <label class="filter-item"><input type="checkbox" id="chk-open"> 접수중인 공고만</label>
+      </div>
+    </div>
+  </aside>
 
-  <!-- 통계 및 정정 이력 -->
-  <div class="grid-2" id="history">
-    <div class="stat-card">
-      <span style="font-weight:700;color:var(--muted)">원문 분석 완료 공고 샘플</span>
-      <div class="stat-num" id="stat-sample">0건</div>
-      <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted)">공식 원문에서 확인된 가산점 및 응시자격 통계입니다.</p>
+  <!-- 목록 뷰 메인 -->
+  <main class="content-main" id="listViewMain">
+    <div class="content-header">
+      <div class="tally" id="tally">공고 불러오는 중...</div>
+      <select class="sort-select" id="sort-select">
+        <option value="latest">최신 게시순</option>
+        <option value="deadline">마감일 임박순</option>
+      </select>
+    </div>
+    <div class="job-list" id="job-list"></div>
+  </main>
+
+  <!-- 상세 페이지 뷰 (우리쪽에서 재구성된 상세 화면) -->
+  <div class="detail-view" id="detailView" style="grid-column:1/-1">
+    <div class="detail-top-bar">
+      <button class="back-btn" onclick="goList(event)">&larr; 목록으로 돌아가기</button>
+      <span id="detail-badge" class="badge-dday open">공식 원문 대조완료</span>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-content" id="detailMainContent">
+        <!-- 동적 상세 내용 -->
+      </div>
+      <div>
+        <div class="sidebar-card">
+          <span id="detailSideInst" style="font-size:13px;font-weight:700;color:var(--primary)">기관명</span>
+          <h4 id="detailSideTitle" style="font-size:18px;line-height:1.4">공고 제목</h4>
+          <div style="font-size:13.5px;color:var(--muted);display:grid;gap:6px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:14px 0">
+            <div><strong>고용형태:</strong> <span id="detailSideEmp">-</span></div>
+            <div><strong>근무지역:</strong> <span id="detailSideReg">-</span></div>
+            <div><strong>접수마감:</strong> <span id="detailSideDl">-</span></div>
+          </div>
+          <a id="detailExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-align:center;padding:12px">공식 원문 지원 사이트 ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 하단 통계 및 정정 이력 -->
+<div class="container" style="margin-top:0">
+  <div class="bottom-section" id="bottomSection">
+    <div class="panel">
+      <span style="font-weight:700;color:var(--muted)">원문 분석 완료 공고 샘플 통계</span>
+      <div style="font-size:32px;font-weight:800;color:var(--primary);margin-top:6px" id="stat-sample">0건</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted)">공식 공고문에서 추출·검증된 응시자격 및 가산점 유형 통계입니다.</p>
       <div id="kinds-stat" style="margin-top:16px;display:grid;gap:8px"></div>
     </div>
-    <div class="stat-card" id="changes">
+    <div class="panel" id="changes">
       <span style="font-weight:700;color:var(--muted)">공고 정정·변경 이력</span>
       <h3 style="margin:6px 0 14px;font-size:18px">시험과목 변경 및 정정 내역</h3>
       <div id="changes-list" style="display:grid;gap:12px">
@@ -168,31 +235,14 @@
   </div>
 </div>
 
-<!-- 상세 모달 -->
-<div class="modal-backdrop" id="modal">
-  <div class="modal">
-    <div class="modal-header">
-      <div>
-        <span id="modal-inst" class="inst-badge">기관명</span>
-        <h3 id="modal-title">공고 제목</h3>
-        <span id="modal-meta" style="font-size:13px;color:var(--muted)">고용형태 · 근무지</span>
-      </div>
-      <button class="modal-close" id="modal-close">&times;</button>
-    </div>
-    <div class="modal-body" id="modal-body">
-      <!-- 동적 채워짐 -->
-    </div>
-  </div>
-</div>
-
 <footer>
   <div class="footer-inner">
     <div>
-      <strong>공공채용 가이드 서비스</strong>
-      <p style="margin:8px 0 0">모든 정보는 각 공공기관의 공식 채용 공고문 원문을 기반으로 제공됩니다.<br>지원 전 반드시 공식 원문 및 첨부파일을 최종 확인하시기 바랍니다.</p>
+      <strong>공공일자리넷 (Public Job Guide)</strong>
+      <p style="margin:8px 0 0">모든 정보는 각 공공기관의 공식 채용 공고문 원문을 기반으로 재구성되었습니다.<br>지원 전 반드시 공식 원문 및 첨부파일을 최종 확인하시기 바랍니다.</p>
     </div>
     <div>
-      <a href="/review">운영자/검수자 로그인</a>
+      <a href="/review">운영자/검수자 포털</a>
     </div>
   </div>
 </footer>
@@ -203,107 +253,153 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const KIND = {eligibility:'응시자격', score:'가산점', preference:'우대사항', exam:'시험과목', excluded:'제외항목', mention:'참고사항'};
   
-  let jobs = [], reviewedIds = new Set(), filter = 'all', query = '';
+  let jobs = [], reviewedIds = new Set(), query = '', currentRegion = '', currentSort = 'latest';
 
   const isOpen = j => j.deadline ? new Date(j.deadline + 'T23:59:59+09:00') >= new Date() : null;
 
-  function matches(j){
+  function getSelectedFilters(name) {
+    const checked = [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x => x.value);
+    return checked;
+  }
+
+  function matches(j) {
     if (query && !`${j.institution} ${j.title}`.toLowerCase().includes(query)) return false;
-    if (filter === 'reviewed' && !reviewedIds.has(j.notice_id)) return false;
-    if (filter === 'open' && isOpen(j) !== true) return false;
-    if (filter === 'kepco' && j.institution !== '한국전력기술') return false;
-    if (filter === 'keis' && j.institution !== '한국고용정보원') return false;
+    
+    if (currentRegion && !(j.region || '').includes(currentRegion)) return false;
+
+    const insts = getSelectedFilters('inst');
+    if (!insts.includes('all') && insts.length && !insts.includes(j.institution)) return false;
+
+    const regs = getSelectedFilters('reg');
+    if (!regs.includes('all') && regs.length && !regs.some(r => (j.region || '').includes(r))) return false;
+
+    if ($('chk-reviewed').checked && !reviewedIds.has(j.notice_id)) return false;
+    if ($('chk-open').checked && isOpen(j) !== true) return false;
+
     return true;
   }
 
   function renderJobs() {
-    const found = jobs.filter(matches);
-    $('tally').textContent = `총 ${found.length}개의 공고가 검색되었습니다.`;
-    const grid = $('job-grid');
+    let found = jobs.filter(matches);
+
+    if (currentSort === 'deadline') {
+      found.sort((a, b) => {
+        if (!a.deadline) return 1;
+        if (!b.deadline) return -1;
+        return new Date(a.deadline) - new Date(b.deadline);
+      });
+    } else {
+      found.sort((a, b) => (b.posted_date || '').localeCompare(a.posted_date || ''));
+    }
+
+    $('tally').innerHTML = `총 <strong>${found.length}</strong>개의 공고가 검색되었습니다.`;
+    const list = $('job-list');
     if (!found.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);background:#fff;border-radius:12px;border:1px solid var(--border)">검색 조건에 맞는 공고가 없습니다.</div>';
+      list.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);background:#fff;border-radius:12px;border:1px solid var(--border)">검색 조건에 맞는 공고가 없습니다.</div>';
       return;
     }
-    grid.innerHTML = found.map(j => {
+
+    list.innerHTML = found.map(j => {
       const reviewed = reviewedIds.has(j.notice_id);
       const open = isOpen(j);
       let ddayHtml = '';
       if (j.deadline) {
-        if (open === false) ddayHtml = '<span class="dday closed" style="background:#fee2e2;color:#dc2626">마감됨</span>';
-        else ddayHtml = '<span class="dday open">접수중</span>';
+        if (open === false) ddayHtml = '<span class="badge-dday closed" style="background:#fee2e2;color:#dc2626">마감됨</span>';
+        else ddayHtml = '<span class="badge-dday open">접수중</span>';
       } else {
-        ddayHtml = '<span class="dday" style="background:#f3f4f6;color:var(--muted)">원문 확인</span>';
+        ddayHtml = '<span class="badge-dday" style="background:#f1f5f9;color:var(--muted)">마감일 미정</span>';
       }
       return `
-        <div class="job-card" onclick="openDetail('${esc(j.notice_id)}')">
-          <div>
-            <div class="job-card-top">
-              <span class="inst-badge">${esc(j.institution)}</span>
+        <div class="job-row" onclick="openDetail('${esc(j.notice_id)}')">
+          <div class="job-main-info">
+            <div class="job-meta-top">
+              <span class="inst-name">${esc(j.institution)}</span>
               ${ddayHtml}
             </div>
-            <h3 class="job-title">${esc(j.title)}</h3>
-            <div class="job-tags">
+            <h3 class="job-row-title">${esc(j.title)}</h3>
+            <div class="job-sub-tags">
               <span class="tag">${esc(j.employment_type || '정규직/공무직')}</span>
-              <span class="tag">${esc(j.region || '전국/지역')}</span>
+              <span class="tag">근무지: ${esc(j.region || '전국/본사')}</span>
               ${reviewed ? '<span class="tag verified">✓ 공식 원문 대조완료</span>' : '<span class="tag">원문 검토중</span>'}
             </div>
           </div>
-          <div class="job-card-bottom">
-            <span class="deadline-text">마감일: ${esc(j.deadline || '공고문 참조')}</span>
-            <span class="btn-view">상세보기 &rarr;</span>
+          <div class="job-row-right">
+            <span class="deadline-date">${j.deadline ? '마감 ' + esc(j.deadline) : '상시채용'}</span>
+            <button class="btn-detail-view">공고 상세 보기</button>
           </div>
         </div>
       `;
     }).join('');
   }
 
+  window.goList = function(e) {
+    if (e) e.preventDefault();
+    $('detailView').classList.remove('active');
+    $('listViewSidebar').style.display = 'flex';
+    $('listViewMain').style.display = 'flex';
+    $('hero-sec').style.display = 'block';
+    $('bottomSection').style.display = 'grid';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
   window.openDetail = async function(id) {
     const j = jobs.find(x => x.notice_id === id);
     if (!j) return;
-    $('modal-inst').textContent = j.institution;
-    $('modal-title').textContent = j.title;
-    $('modal-meta').textContent = `${j.employment_type || '고용형태'} · 근무지: ${j.region || '지역'} · 마감: ${j.deadline || '원문 참조'}`;
-    
-    const body = $('modal-body');
-    body.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)">공고 정보 및 가산점 규칙 불러오는 중...</div>';
-    $('modal').classList.add('open');
+
+    $('hero-sec').style.display = 'none';
+    $('listViewSidebar').style.display = 'none';
+    $('listViewMain').style.display = 'none';
+    $('bottomSection').style.display = 'none';
+    $('detailView').classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+
+    $('detailSideInst').textContent = j.institution;
+    $('detailSideTitle').textContent = j.title;
+    $('detailSideEmp').textContent = j.employment_type || '정규직/공무직';
+    $('detailSideReg').textContent = j.region || '전국/본사';
+    $('detailSideDl').textContent = j.deadline || '상시/공고참조';
+    $('detailExternalBtn').href = j.original_url;
+
+    const mainContent = $('detailMainContent');
+    mainContent.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted)">우리 플랫폼에서 재구성한 공고 상세 내용을 불러오는 중입니다...</div>';
 
     try {
       const res = await fetch(`/api/notices/${encodeURIComponent(id)}/rules`);
       const r = await res.json();
-      
+
       let html = `
-        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:14px 18px;border-radius:10px">
-          <div>
-            <strong>공식 원문 링크</strong>
-            <div style="font-size:12.5px;color:var(--muted)">기관에서 게시한 원본 채용공고 페이지입니다.</div>
-          </div>
-          <a href="${esc(j.original_url)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="padding:8px 14px;font-size:13px">원문 바로가기 ↗</a>
+        <div class="detail-section">
+          <h3>공고 요약 및 개요</h3>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:var(--text)">
+            <strong>${esc(j.institution)}</strong>에서 주관하는 <strong>${esc(j.title)}</strong> 채용 건입니다.
+            본 채용은 공식 채용공고 및 첨부파일을 기반으로 응시자격 및 가산점 규칙이 대조되었습니다.
+          </p>
         </div>
       `;
 
       if (r.status !== 'reviewed') {
         html += `
-          <div class="box" style="background:var(--warn-light);border-color:#fde68a;color:var(--warn)">
-            <strong>안내</strong>
-            <p style="margin:6px 0 0;font-size:14px">본 공고는 현재 자동 수집 및 원문 대조 검토가 진행 중입니다. 정확한 지원 자격 및 배점은 공식 원문을 확인해주세요.</p>
+          <div class="detail-section" style="background:var(--warn-light);border-color:#fde68a">
+            <h3 style="color:var(--warn)">원문 대조 검토 대기 중</h3>
+            <p style="margin:0;font-size:14px;color:#92400e">본 공고는 시스템 수집 완료되었으나, 상세 자격 및 가산점 규칙 수동 대조가 아직 완료되지 않았습니다. 정확한 요건은 우측 상단의 '공식 원문 지원 사이트'를 참고하세요.</p>
           </div>
         `;
       } else {
         const conds = (r.conditions || []).map(c => `
-          <div class="rule-item">
+          <div style="padding:12px 0;border-bottom:1px solid var(--border);display:grid;gap:4px">
             <div>
-              <span style="font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-light);padding:2px 6px;border-radius:4px">${esc(KIND[c.kind] || c.kind)}</span>
-              <strong style="margin-left:6px">${esc(c.term)}</strong>
-              <div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(c.scope || '')}</div>
+              <span style="font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-light);padding:2px 8px;border-radius:4px">${esc(KIND[c.kind] || c.kind)}</span>
+              <strong style="margin-left:8px;font-size:15px">${esc(c.term)}</strong>
             </div>
+            <div style="font-size:13.5px;color:var(--muted)">적용범위: ${esc(c.scope || '전체')} (${esc(c.location || '공고문')})</div>
+            <div style="background:#fff;padding:10px 12px;border-left:3px solid var(--subtle);font-size:13px;color:#334155;margin-top:4px">${esc(c.quote)}</div>
           </div>
-        `).join('') || '<p style="color:var(--muted);font-size:13.5px">등록된 세부 조건이 없습니다.</p>';
+        `).join('') || '<p style="color:var(--muted)">등록된 세부 자격 요건이 없습니다.</p>';
 
         html += `
-          <div class="box">
-            <h4>지원 자격 및 우대요건 (원문 대조)</h4>
-            ${conds}
+          <div class="detail-section">
+            <h3>지원 자격 및 우대요건 (원문 기반 검증)</h3>
+            <div>${conds}</div>
           </div>
         `;
 
@@ -311,35 +407,35 @@
         if (groups.length) {
           const items = groups.flatMap(g => g.items.map(i => ({...i, group: g.group, type: g.calculation_type})));
           html += `
-            <div class="calc-box" id="calc">
-              <h4 style="margin:0 0 10px;color:var(--text)">내 가산점 간편 계산기</h4>
-              <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">보유하신 자격증이나 요건을 선택하시면 상한 및 중복 적용 기준에 맞춰 예상 가산점이 계산됩니다.</p>
-              <ul class="calc-list" id="calc-items">
+            <div class="detail-section calculator-box">
+              <h3 style="color:var(--text);margin-bottom:8px">내 자격증 가산점 간편 계산기</h3>
+              <p style="font-size:13.5px;color:var(--muted);margin:0 0 16px">본 공고의 공식 가산점 규칙(상한 및 중복 제외 기준)이 적용됩니다. 보유하신 항목을 체크하세요.</p>
+              <ul class="calc-list" id="detail-calc-items">
                 ${items.map((i, idx) => `
                   <li>
-                    <input type="checkbox" id="cb-${idx}" value="${esc(i.name)}" style="width:18px;height:18px;accent-color:var(--accent)">
-                    <label for="cb-${idx}" style="flex:1;cursor:pointer">
-                      ${esc(i.name)} <span style="font-size:12px;color:var(--muted);font-weight:500">(${esc(i.group)})</span>
+                    <input type="checkbox" id="dcb-${idx}" value="${esc(i.name)}" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer">
+                    <label for="dcb-${idx}" style="flex:1;cursor:pointer">
+                      ${esc(i.name)} <span style="font-size:12.5px;color:var(--muted);font-weight:500">(${esc(i.group)})</span>
                     </label>
                     <span style="font-weight:700;color:var(--accent)">+${i.score}점</span>
                   </li>
                 `).join('')}
               </ul>
-              <button class="btn-primary" onclick="runCalc('${esc(id)}')" style="width:100%;padding:12px">가산점 계산하기</button>
-              <div id="calc-result" style="display:none;margin-top:14px"></div>
+              <button class="btn-primary" onclick="runDetailCalc('${esc(id)}')" style="width:100%;padding:12px;background:var(--accent)">예상 가산점 계산하기</button>
+              <div id="detail-calc-result" style="display:none;margin-top:14px;background:#fff;padding:16px;border-radius:8px;border:1px solid #ccfbf1"></div>
             </div>
           `;
         }
       }
 
-      body.innerHTML = html;
-    } catch (e) {
-      body.innerHTML = '<div style="color:var(--danger);padding:20px">공고 상세 정보를 불러오지 못했습니다.</div>';
+      mainContent.innerHTML = html;
+    } catch (err) {
+      mainContent.innerHTML = '<div style="color:var(--danger);padding:30px">상세 정보를 불러오지 못했습니다.</div>';
     }
   };
 
-  window.runCalc = async function(id) {
-    const checked = [...document.querySelectorAll('#calc-items input:checked')].map(x => x.value);
+  window.runDetailCalc = async function(id) {
+    const checked = [...document.querySelectorAll('#detail-calc-items input:checked')].map(x => x.value);
     try {
       const res = await fetch(`/api/notices/${encodeURIComponent(id)}/calculate`, {
         method: 'POST',
@@ -347,7 +443,7 @@
         body: JSON.stringify({selected: checked})
       });
       const data = await res.json();
-      const resBox = $('calc-result');
+      const resBox = $('detail-calc-result');
       resBox.style.display = 'block';
       if (!res.ok) {
         resBox.style.background = 'var(--danger-light)';
@@ -360,18 +456,15 @@
       const excludedText = (data.excluded || []).map(e => `${e.name} (${e.reason})`).join(', ');
       resBox.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span>예상 총 가산점</span>
-          <strong style="font-size:20px;color:var(--accent)">${data.total_score}점</strong>
+          <span style="font-weight:600">예상 총 가산점</span>
+          <strong style="font-size:22px;color:var(--accent)">${data.total_score}점</strong>
         </div>
-        ${excludedText ? `<div style="font-size:12.5px;color:var(--danger);margin-top:6px">제외 내역: ${esc(excludedText)}</div>` : ''}
+        ${excludedText ? `<div style="font-size:13px;color:var(--danger);margin-top:8px;border-top:1px dashed var(--border);padding-top:6px">제외 내역: ${esc(excludedText)}</div>` : ''}
       `;
     } catch (err) {
       alert('계산 요청 실패');
     }
   };
-
-  $('modal-close').onclick = () => $('modal').classList.remove('open');
-  window.onclick = e => { if (e.target === $('modal')) $('modal').classList.remove('open'); };
 
   async function init() {
     const [jr, sr, hr, rr] = await Promise.all([
@@ -381,7 +474,6 @@
       fetch('/api/revisions')
     ]);
     jobs = await jr.json();
-    const s = await sr.json();
     const h = await hr.json();
     const revs = await rr.json();
 
@@ -413,15 +505,17 @@
 
   $('hero-search').onsubmit = e => { e.preventDefault(); query = $('q').value.trim().toLowerCase(); renderJobs(); };
   $('q').oninput = () => { query = $('q').value.trim().toLowerCase(); renderJobs(); };
+  $('region-select').onchange = e => { currentRegion = e.target.value; renderJobs(); };
+  $('sort-select').onchange = e => { currentSort = e.target.value; renderJobs(); };
 
-  document.querySelectorAll('.chip').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      filter = btn.dataset.filter;
-      renderJobs();
-    };
+  document.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+    chk.onchange = () => renderJobs();
   });
+  document.querySelectorAll('.filter-item input').forEach(chk => {
+    chk.onchange = () => renderJobs();
+  });
+  $('chk-reviewed').onchange = renderJobs;
+  $('chk-open').onchange = renderJobs;
 
   init().catch(() => {});
 })();
